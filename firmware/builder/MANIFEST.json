@@ -1,0 +1,729 @@
+{
+  "schema": "mk9-status-fw-v3",
+  "name": "MK9 status-light firmware v3 (locked config: F5-F8 50/80/80/50, 1000ms full-bright + 1000ms fade, unread 1000ms rise, running direct)",
+  "version": 3,
+  "offline_only": true,
+  "source": {
+    "path": "backups/mk9_flash_full_32k.bin",
+    "size": 32768,
+    "sha256": "b43aef255c01d414844471a3ff529a8c1fd572dc5486ecc347402f4d9bf88b8f"
+  },
+  "config": {
+    "path": "firmware/config/lighting_config.json",
+    "sha256": "cf96fd4bcfbf0292d13bb8dc8134207d6b6f4c7b72fc6a53654c257ecd67443c",
+    "light_up_curve": "inhale_peak",
+    "curve_index_0based": 1,
+    "speed": 0.9,
+    "endpointCount": 0,
+    "constants": {
+      "CFG_SPEED_NUM": 9,
+      "CFG_SPEED_DEN": 10,
+      "CFG_FILL_STEP": 180,
+      "CFG_FILL_TOTAL": 720,
+      "CFG_LEG_PERIOD16": 38400,
+      "CFG_LEG_STEPS": 150,
+      "CFG_INHALE_PEAK": 135,
+      "CFG_INHALE_TOTAL": 300,
+      "CFG_ERR_PHASE": 220,
+      "CFG_TRANS_FULL": 1000,
+      "CFG_TRANS_FADE": 1000,
+      "CFG_TRANS_END": 2000,
+      "CFG_UNREAD_RISE": 1000,
+      "CFG_PLAN_SCALE": 123,
+      "CFG_VALLEY_OFF": 38,
+      "CFG_VALLEY_SLOPE": 218,
+      "CFG_RUN_RIGHTMAX": 12,
+      "CFG_RUN_LEGSPAN": 16,
+      "CFG_RUN_OVERHANG": 4,
+      "CFG_GEN_BREATH_INT": 27,
+      "CFG_GEN_BREATH_ADD": 23,
+      "CFG_GEN_BREATH_MOD": 75,
+      "CFG_GEN_ANSWER_INT": 54,
+      "CFG_GEN_ANSWER_ADD": 46,
+      "CFG_GEN_ANSWER_MOD": 75
+    },
+    "weights_8bit_running": [
+      77,
+      204,
+      204,
+      77
+    ],
+    "peak_weights_8bit_running": [
+      92,
+      245,
+      245,
+      92
+    ],
+    "f5_f8_weights_8bit": [
+      128,
+      204,
+      204,
+      128
+    ],
+    "tables": {
+      "W8_TBL": {
+        "addr": 24640,
+        "end": 24643,
+        "size": 4
+      },
+      "WPEAK_TBL": {
+        "addr": 24644,
+        "end": 24647,
+        "size": 4
+      },
+      "W5_TBL": {
+        "addr": 24648,
+        "end": 24651,
+        "size": 4
+      },
+      "INHALE_TBL": {
+        "addr": 24652,
+        "end": 24952,
+        "size": 301
+      },
+      "WAVE_TBL": {
+        "addr": 24953,
+        "end": 25208,
+        "size": 256
+      },
+      "LEGEASE_TBL": {
+        "addr": 25209,
+        "end": 25359,
+        "size": 151
+      },
+      "EASE_TBL": {
+        "addr": 25360,
+        "end": 25484,
+        "size": 125
+      }
+    }
+  },
+  "toolchain": {
+    "assembler": "firmware/builder/asm8051.py",
+    "assembler_kind": "custom minimal two-pass MCS-51 assembler (restricted instruction subset + INCLUDE)",
+    "assembler_sha256": "0e05bd487fc74790d4b2628042fcaf6c508654e3a95d814eec11cfae38325e8d",
+    "gen_tables": "firmware/builder/gen_tables.py",
+    "gen_tables_sha256": "3128f9f9e76554bfc56e2c1df39d4eadceabf940ab15fa8a46614e137733efbc",
+    "tables_inc": "firmware/builder/asm/tables.inc",
+    "tables_inc_sha256": "6e2bc8ec29787004329586c87eaf5f6ebdef1ab575c0d94578bbaa65a2e2ec7b",
+    "asm_source": "firmware/builder/asm/status_ext.asm",
+    "asm_source_sha256": "e0de9bac24b56819e5d65ea909c5907cf35f488965286234dda096b77d712592",
+    "patch_script": "firmware/builder/patch_firmware.py",
+    "patch_script_sha256": "f4a608d910a14c1f0bca91fb419db8222f29fd0302ae1f05de7ce2d16284ff0d",
+    "python": "Python 3.12+ (standard library only)",
+    "sdcc": "not used; built with the repository's minimal asm8051.py assembler"
+  },
+  "address_note": "all addresses/offsets in this manifest are integer byte offsets; bit addresses are noted explicitly",
+  "ep0_completion": {
+    "entry": 17130,
+    "sequence": "ANL 0x9B,#0xF0; ORL 0x97,#0x04; RET at 0x42F0",
+    "applies_to": "all 0x05 report paths except 0x75 ISP: 0x53 valid/invalid states and unknown subcommands",
+    "reason": "original 0x05 unknown-subcommand path returned without arming EP0 status completion; Windows HidD_SetFeature waited about 5 seconds for timeout"
+  },
+  "hooks": {
+    "command_dispatch": {
+      "offset": 17118,
+      "size": 4,
+      "original_hex": "24 8B 70 0E",
+      "patched_hex": "02 5A 00 00",
+      "instruction": "LJMP 0x5A00",
+      "target": 23040
+    },
+    "frame_tick": {
+      "offset": 14855,
+      "size": 3,
+      "original_hex": "12 44 12",
+      "patched_hex": "12 5A 40",
+      "instruction": "LCALL 0x5A40",
+      "target": 23104
+    }
+  },
+  "flash": {
+    "allowed_region": [
+      23040,
+      25599
+    ],
+    "code_origin": 23040,
+    "code_end": 24608,
+    "code_bytes": 1568,
+    "gap_zero": [
+      24608,
+      24639
+    ],
+    "tables_origin": 24640,
+    "tables_end": 25484,
+    "tables_bytes": 845,
+    "tail_zero": [
+      25485,
+      25599
+    ],
+    "blob": {
+      "origin": 23040,
+      "end": 25485,
+      "size": 2445,
+      "sha256": "55f15ae18d4227bdc3cebf0c232ea2801801e4dd4db8ea4bfa5d683ee9e8d4e1",
+      "file": ".tmp/firmware/builder/status_ext_v3.bin"
+    },
+    "tables": {
+      "W8_TBL": {
+        "addr": 24640,
+        "end": 24643,
+        "size": 4
+      },
+      "WPEAK_TBL": {
+        "addr": 24644,
+        "end": 24647,
+        "size": 4
+      },
+      "W5_TBL": {
+        "addr": 24648,
+        "end": 24651,
+        "size": 4
+      },
+      "INHALE_TBL": {
+        "addr": 24652,
+        "end": 24952,
+        "size": 301
+      },
+      "WAVE_TBL": {
+        "addr": 24953,
+        "end": 25208,
+        "size": 256
+      },
+      "LEGEASE_TBL": {
+        "addr": 25209,
+        "end": 25359,
+        "size": 151
+      },
+      "EASE_TBL": {
+        "addr": 25360,
+        "end": 25484,
+        "size": 125
+      }
+    }
+  },
+  "symbols": {
+    "CFG_ERR_PHASE": 220,
+    "CFG_FILL_STEP": 180,
+    "CFG_FILL_TOTAL": 720,
+    "CFG_GEN_ANSWER_ADD": 46,
+    "CFG_GEN_ANSWER_INT": 54,
+    "CFG_GEN_ANSWER_MOD": 75,
+    "CFG_GEN_BREATH_ADD": 23,
+    "CFG_GEN_BREATH_INT": 27,
+    "CFG_GEN_BREATH_MOD": 75,
+    "CFG_INHALE_PEAK": 135,
+    "CFG_INHALE_TOTAL": 300,
+    "CFG_LEG_PERIOD16": 38400,
+    "CFG_LEG_STEPS": 150,
+    "CFG_PLAN_SCALE": 123,
+    "CFG_RUN_LEGSPAN": 16,
+    "CFG_RUN_OVERHANG": 4,
+    "CFG_RUN_RIGHTMAX": 12,
+    "CFG_SPEED_DEN": 10,
+    "CFG_SPEED_NUM": 9,
+    "CFG_TRANS_END": 2000,
+    "CFG_TRANS_FADE": 1000,
+    "CFG_TRANS_FULL": 1000,
+    "CFG_UNREAD_RISE": 1000,
+    "CFG_VALLEY_OFF": 38,
+    "CFG_VALLEY_SLOPE": 218,
+    "CMD_ISP": 117,
+    "CMD_STATUS": 83,
+    "EASE_TBL": 25360,
+    "EP0_DONE": 17130,
+    "INHALE_TBL": 24652,
+    "LEGEASE_TBL": 25209,
+    "MODE12_BIT": 19,
+    "RET_05": 17136,
+    "STUB_ISP": 22421,
+    "TABLES_END": 25485,
+    "TICK_NEXT": 17426,
+    "W5_TBL": 24648,
+    "W8_TBL": 24640,
+    "WAVE_TBL": 24953,
+    "WPEAK_TBL": 24644,
+    "XR_AGES": 3248,
+    "XR_ANIM_H": 3221,
+    "XR_ANIM_L": 3220,
+    "XR_DV": 3219,
+    "XR_ENG_STATE": 3202,
+    "XR_ERR_MS": 3218,
+    "XR_ERR_PARITY": 3217,
+    "XR_FRAC10": 3209,
+    "XR_GEN_HI": 3211,
+    "XR_GEN_LO": 3210,
+    "XR_GEN_REM": 3212,
+    "XR_LAST_H": 3204,
+    "XR_LAST_L": 3203,
+    "XR_LEVELS": 3236,
+    "XR_MODE_ACTIVE": 3201,
+    "XR_RUNT_H": 3214,
+    "XR_RUNT_L": 3213,
+    "XR_RUN_LEG": 3216,
+    "XR_RUN_MODE": 3215,
+    "XR_SCRATCH": 3272,
+    "XR_SNAP": 3224,
+    "XR_STATE": 3200,
+    "XR_TRANS_ACTIVE": 3205,
+    "XR_TRANS_EL_H": 3208,
+    "XR_TRANS_EL_L": 3207,
+    "XR_TRANS_FADE": 3206,
+    "advance_gen": 23681,
+    "ag_done": 23724,
+    "ag_loop": 23699,
+    "ag_next": 23722,
+    "code_end": 24608,
+    "disp_done": 23073,
+    "disp_end": 23076,
+    "disp_not_isp": 23048,
+    "disp_start": 23040,
+    "er_a": 24027,
+    "er_nowrap": 23991,
+    "er_phase": 23996,
+    "fr_have": 24192,
+    "fr_n2": 24172,
+    "fr_n3": 24182,
+    "fr_w": 24204,
+    "fr_z": 24198,
+    "init_ok": 23317,
+    "ra_ages": 23414,
+    "ra_blk": 23403,
+    "rb_adv": 23766,
+    "rb_kloop": 23808,
+    "rb_p_breath": 23760,
+    "rb_weight": 23806,
+    "read_ms": 23379,
+    "render_breath": 23745,
+    "render_error": 23962,
+    "render_running": 24051,
+    "render_unread": 23839,
+    "reset_anim": 23397,
+    "rr_ageok": 24551,
+    "rr_fill_go": 24078,
+    "rr_fill_stay": 24150,
+    "rr_keys": 24427,
+    "rr_kloop": 24444,
+    "rr_knext": 24600,
+    "rr_koff": 24586,
+    "rr_leg": 24226,
+    "rr_leg_build": 24293,
+    "rr_leg_nowrap": 24283,
+    "rr_leg_set1": 24280,
+    "rr_leg_setleg": 24282,
+    "rr_loopback": 24605,
+    "rr_new_leg": 24500,
+    "rr_nodec": 24405,
+    "rr_old": 24522,
+    "rr_store_since": 24508,
+    "rr_wloop": 24384,
+    "rr_x_even": 24355,
+    "rr_x_first": 24345,
+    "rr_x_ready": 24372,
+    "rr_zs": 24378,
+    "sl_loop": 23421,
+    "snapshot_levels": 23419,
+    "store_eng_last": 23363,
+    "ta_copy": 23654,
+    "ta_zero": 23648,
+    "tb_nonzero": 23465,
+    "tb_skip": 23516,
+    "tick_active": 23131,
+    "tick_base_render": 23446,
+    "tick_exit": 23296,
+    "tick_in_mode": 23119,
+    "tick_init": 23299,
+    "tick_nochange": 23151,
+    "tick_off": 23107,
+    "tick_start": 23104,
+    "tick_state_change": 23326,
+    "tick_trans_render": 23519,
+    "tick_write_table": 23642,
+    "tn_anim": 23249,
+    "tn_cap": 23258,
+    "tn_no_wrap": 23188,
+    "tn_nostep": 23278,
+    "tn_small": 23260,
+    "tn_trans_frame": 23241,
+    "tn_vloop": 23267,
+    "tr_n1": 23474,
+    "tr_n2": 23483,
+    "tr_n3": 23492,
+    "tr_n4": 23501,
+    "tr_n5": 23510,
+    "tr_zero": 23452,
+    "tsc_nonrunning": 23339,
+    "tt_fade": 23600,
+    "tt_fade_loop": 23637,
+    "tt_full_loop": 23558,
+    "uh_loop": 23941,
+    "ur_hold": 23939,
+    "ur_loop": 23909,
+    "ur_store": 23870
+  },
+  "xram": {
+    "state": 3200,
+    "mode_active": 3201,
+    "eng_state": 3202,
+    "last_ms": {
+      "lo": 3203,
+      "hi": 3204
+    },
+    "trans_active": 3205,
+    "reserved_v2_trans_fade": 3206,
+    "trans_elapsed": {
+      "lo": 3207,
+      "hi": 3208,
+      "meaning": "transition elapsed real ms, 0..CFG_TRANS_END (2000)"
+    },
+    "frac10": 3209,
+    "gen_pos": {
+      "lo": 3210,
+      "hi": 3211
+    },
+    "gen_rem": 3212,
+    "run_timer": {
+      "lo": 3213,
+      "hi": 3214
+    },
+    "run_mode": 3215,
+    "run_leg": 3216,
+    "err_parity": 3217,
+    "err_ms": 3218,
+    "dv": 3219,
+    "anim_t": {
+      "lo": 3220,
+      "hi": 3221,
+      "meaning": "running anim_t (16-bit virtual ms wraps) OR state-5 unread rise timer (0..1000 saturating); reset at state change/init/transition start"
+    },
+    "reserved_spare": [
+      3222,
+      3223
+    ],
+    "snapshot": {
+      "start": 3224,
+      "end": 3235,
+      "size": 12,
+      "meaning": "12-key visible levels captured at transition start/retarget"
+    },
+    "levels": {
+      "start": 3236,
+      "end": 3247,
+      "size": 12,
+      "meaning": "last visible F1..F12 levels; snapshot source"
+    },
+    "ages": {
+      "start": 3248,
+      "end": 3271,
+      "size": 24,
+      "meaning": "12 x 16-bit little-endian activeSince+1 timestamps (0xFFFF inactive), running only"
+    },
+    "scratch": {
+      "start": 3272,
+      "end": 3295,
+      "size": 24,
+      "meaning": "leg window active-weight scratch, 21 bytes used"
+    },
+    "unused_0C00_0C7F": true,
+    "led_table": {
+      "start": 2255,
+      "end": 2380,
+      "size": 126
+    },
+    "report_buffer": 4352,
+    "report_state_addr": 4354,
+    "mode12_bit_address": 19,
+    "mode12_bit": "0x22.3"
+  },
+  "timebase": {
+    "timer_hi_addr": 2809,
+    "timer_lo_addr": 2810,
+    "timer_modulus_ms": 1000,
+    "timer_read": "tear-safe 0x0AF9(hi)->0x0AFA(lo)->0x0AF9(hi)",
+    "delta": "delta_real = (now - last) mod 1000 ms; stored last_ms",
+    "animation_speed": 0.9,
+    "animation_accumulator": "XR_FRAC10: each real ms adds 9 tenths; virtual ms (dv) when >=10",
+    "animation_delta_clamp_ms": 100,
+    "transition_clock": "real delta ms, not scaled, not clamped; elapsed 0..2000; state animation, frac10 and dv stay frozen at 0 during transition",
+    "frame_period_hint_ms": 8,
+    "frame_note": "0x3A07 block is gated by 0x28.2 which Timer2 sets every 8 ticks; engine uses measured delta so any tick spacing works; events quantized to tick (~8 ms in stock firmware)"
+  },
+  "state_machine": {
+    "states": {
+      "0": "idle(all off)",
+      "1": "running",
+      "2": "approval",
+      "3": "plan",
+      "4": "answer",
+      "5": "unread(1000ms rise then hold)",
+      "6": "error"
+    },
+    "default_state": 0,
+    "command": "0x05 report: [0x05, 0x53, state, 0,0,0]; dispatcher at 0x5A00, A=report[1]; state read from XRAM 0x1102",
+    "state_accept": "only 0..6; >6 ignored; only written when different from XRAM state byte; same value is pure no-op for every state incl. 1 (no transition, no animation restart)",
+    "isp": "0x75: ADD A,#0x8B (A=0,C=1); LJMP 0x5795; DPTR stays 0x1101",
+    "return_path": "all non-0x75 0x05 paths LJMP 0x42EA (original EP0 completion: ANL 0x9B,#0xF0; ORL 0x97,#0x04), then fall through RET at 0x42F0; stack untouched",
+    "mode_gate": "only 0x22.3=1 (Game Mode 12) writes 0x08CF; if 0x22.3=0 tick clears mode_active and trans_active, writes no LED table bytes, returns LJMP 0x4412",
+    "mode12_entry": "first tick with 0x22.3=1 and mode_active==0: mode_active=1; eng_state=state (clamped 0..6); no transition; timers/ages/transition/frac reset; render current state at t=0 (state 5 unread starts at 0 and rises)",
+    "state_change": "valid state != eng_state; if new state==1: clear transition, reset timers/ages/anim/frac/dv, eng_state=1, render running directly at t=0 (no full-bright/fade); else (0,2,3,4,5,6): snapshot=levels[12], trans_active=1, trans_elapsed=0, eng_state=new, reset timers/ages/anim/frac/dv, render transition at elapsed=0 (shows snapshot)",
+    "transition_nonrunning": {
+      "full_bright": "0 <= elapsed < 1000 real ms: E = EASE_TBL[elapsed >> 3] (8ms table step, value round(255*smoothEase(elapsed/1000))); levels[k] = snapshot[k] + round((255 - snapshot[k]) * E / 256); all 12 keys move toward 100%",
+      "fade_to_dark": "1000 <= elapsed < 2000 real ms: fadeElapsed=elapsed-1000; E=EASE_TBL[fadeElapsed >> 3]; levels[k] = 255 - E for all 12 keys",
+      "end": "elapsed >= 2000: trans_active=0; target state rendered at t=0 on that tick with dv=0 (state 5 starts rising from 0, state 6 starts phase A, states 2/3/4 start at valley, idle stays dark)",
+      "freeze": "during transition old/target state animation timers do not advance; frac10 and dv stay 0; target animTime stays 0",
+      "retarget": "new non-running state during transition: snapshot=current visible levels (whatever transition currently shows), elapsed=0, target=new, timers/anim reset; full-bright restarts from that snapshot",
+      "running_target_anytime": "new state=1 during transition or from any state: trans_active=0, reset timers/ages/anim/frac, eng_state=1, render running t=0 directly (no full-bright/fade)"
+    },
+    "render_cadence": "tick renders on state change/init, or (no transition and dv>0), or (transition active and real delta>0); during transition dv=0 and animation timers are not advanced; delta=0 ticks only update last_ms",
+    "led_output": "on every render: clear 126B 0x08CF..0x094C; write levels[0..11] to 0x08D1..0x08DC (F1..F12 = internal indices 2..13)",
+    "state0": "idle: all 126 table bytes 0 in mode 12; no Game Mode snapshot restore",
+    "running": "state 1: anim_t (16-bit virtual ms) += dv each tick; fill run_timer(ms) 0..719: fillN=1+[t>=180]+[t>=360]+[t>=540], active keys F1..Fmin(4,fillN) use WPEAK=[92,245,245,92]; leg run_timer in 1/16 ms units 0..38399: E=LEGEASE_TBL[timer>>8] interpolated with low byte, x_fp per leg (0: rightMax*E; 1: rightMax*256-legSpan*E; 2: legSpan*E-overhang*256), k0=floor(x), frac=x-k0, scratch slots k0+i+4 accumulate floor((256-frac)*WPEAK[i]/256) and floor(frac*WPEAK[i]/256); 12 keys: aw=scratch[4+i]; if aw==0: activeSince=0xFFFF, level=0; else if inactive: activeSince=(fill ? i*180 : anim_t), stored=activeSince+1; age=(anim_t-(stored-1)) mod 65536 clamped to 300; level=round(WPEAK[i]*INHALE_N[age]/256); no ambient breathing factor (inhale_peak only)",
+    "breath": "states 2/3/4: gen_pos Q8.8 phase advanced via CFG_GEN_* steps over period 2400ms(2/3)/1200ms(4); wave=WAVE_TBL[pos>>8]; inner=38+round(218*wave/256); state3 applies round(inner*123/256); F5..F8 = round(inner*W5[k]/256) with W5=[128,204,204,128] (50/80/80/50)",
+    "unread": "state 5: t=XR_ANIM virtual ms += dv, clamped to 1000; if t<1000: E=EASE_TBL[t >> 3]; F5..F8=round(W5[k]*E/256); else F5..F8=W5=[128,204,204,128] constant; no breathing/flashing; same-state write does not restart the rise",
+    "error": "state 6: err_ms += dv mod 220 toggles err_parity; parity0: F5=W5[0]=128,F7=W5[2]=204; parity1: F6=W5[1]=204,F8=W5[3]=128; no dark gap",
+    "quantization": "level products rounded 8-bit fixed point (a*b+128)>>8; W8=round(255*running_weights)=[77,204,204,77]; WPEAK=round(255*w_running*1.2)=[92,245,245,92]; W5=round(255*f5_f8_weights)=[128,204,204,128]; INHALE_N=round(255*factor/1.2); EASE_TBL=125 entries at 8ms steps (round(255*smoothEase(elapsed/1000))); transition/unread index uses >>3 (up to 8ms phase quantization)"
+  },
+  "variants": {
+    "v3": {
+      "description": "single v3 engine aligned to the locked config and HTML preview; both hooks patched",
+      "hooks_patched": [
+        "command_dispatch",
+        "frame_tick"
+      ],
+      "files": {
+        "app": {
+          "path": ".tmp/firmware/builder/mk9_status_v3_app.bin",
+          "size": 28672,
+          "sha256": "b9c8a388ec388e95b087df8d60bc8f0c66f1742b91efaa4d8765ff7bbd01c2dd"
+        },
+        "full": {
+          "path": ".tmp/firmware/builder/mk9_status_v3_full.bin",
+          "size": 32768,
+          "sha256": "d79189d59f2745e4a3707364aa06c07cd7043f9bc85071417d4591bcb1a59224"
+        }
+      },
+      "diff": {
+        "count": 2341,
+        "ranges": [
+          {
+            "start": 14856,
+            "end": 14857,
+            "size": 2
+          },
+          {
+            "start": 17118,
+            "end": 17121,
+            "size": 4
+          },
+          {
+            "start": 23040,
+            "end": 23075,
+            "size": 36
+          },
+          {
+            "start": 23104,
+            "end": 23265,
+            "size": 162
+          },
+          {
+            "start": 23267,
+            "end": 23315,
+            "size": 49
+          },
+          {
+            "start": 23317,
+            "end": 23419,
+            "size": 103
+          },
+          {
+            "start": 23421,
+            "end": 23556,
+            "size": 136
+          },
+          {
+            "start": 23558,
+            "end": 23579,
+            "size": 22
+          },
+          {
+            "start": 23581,
+            "end": 23652,
+            "size": 72
+          },
+          {
+            "start": 23654,
+            "end": 23703,
+            "size": 50
+          },
+          {
+            "start": 23705,
+            "end": 23719,
+            "size": 15
+          },
+          {
+            "start": 23721,
+            "end": 23782,
+            "size": 62
+          },
+          {
+            "start": 23784,
+            "end": 23803,
+            "size": 20
+          },
+          {
+            "start": 23805,
+            "end": 23806,
+            "size": 2
+          },
+          {
+            "start": 23808,
+            "end": 23821,
+            "size": 14
+          },
+          {
+            "start": 23823,
+            "end": 23854,
+            "size": 32
+          },
+          {
+            "start": 23856,
+            "end": 23907,
+            "size": 52
+          },
+          {
+            "start": 23909,
+            "end": 23921,
+            "size": 13
+          },
+          {
+            "start": 23923,
+            "end": 23939,
+            "size": 17
+          },
+          {
+            "start": 23941,
+            "end": 24066,
+            "size": 126
+          },
+          {
+            "start": 24068,
+            "end": 24093,
+            "size": 26
+          },
+          {
+            "start": 24095,
+            "end": 24167,
+            "size": 73
+          },
+          {
+            "start": 24169,
+            "end": 24202,
+            "size": 34
+          },
+          {
+            "start": 24204,
+            "end": 24251,
+            "size": 48
+          },
+          {
+            "start": 24253,
+            "end": 24260,
+            "size": 8
+          },
+          {
+            "start": 24262,
+            "end": 24335,
+            "size": 74
+          },
+          {
+            "start": 24337,
+            "end": 24365,
+            "size": 29
+          },
+          {
+            "start": 24367,
+            "end": 24382,
+            "size": 16
+          },
+          {
+            "start": 24384,
+            "end": 24442,
+            "size": 59
+          },
+          {
+            "start": 24444,
+            "end": 24495,
+            "size": 52
+          },
+          {
+            "start": 24497,
+            "end": 24505,
+            "size": 9
+          },
+          {
+            "start": 24507,
+            "end": 24528,
+            "size": 22
+          },
+          {
+            "start": 24530,
+            "end": 24571,
+            "size": 42
+          },
+          {
+            "start": 24573,
+            "end": 24607,
+            "size": 35
+          },
+          {
+            "start": 24640,
+            "end": 24651,
+            "size": 12
+          },
+          {
+            "start": 24656,
+            "end": 24952,
+            "size": 297
+          },
+          {
+            "start": 24957,
+            "end": 25205,
+            "size": 249
+          },
+          {
+            "start": 25214,
+            "end": 25359,
+            "size": 146
+          },
+          {
+            "start": 25364,
+            "end": 25484,
+            "size": 121
+          }
+        ]
+      }
+    }
+  },
+  "reports": {
+    "validation_txt": ".tmp/firmware/builder/validation_report_v3.txt",
+    "validation_json": ".tmp/firmware/builder/validation_report_v3.json",
+    "diff_txt": ".tmp/firmware/builder/diff_report_v3.txt",
+    "assembly_listing": ".tmp/firmware/builder/assembly_listing_v3.txt",
+    "assembly_map": ".tmp/firmware/builder/status_ext_v3.map.json",
+    "selfcheck_txt": ".tmp/firmware/builder/selfcheck_report_v3.txt",
+    "disassembly_ref": ".tmp/firmware/builder/validation_disasm_ref_v3.txt"
+  },
+  "not_verified": [
+    "This manifest records the offline build and static/simulation validation only. It does not assert on-keyboard results; see README.md and DEVELOPMENT_LOG.md for the limited hardware validation performed during development.",
+    "USB EP0 completion now uses the original 0x42EA sequence; the offline build validates the code path only, while real USB timing is reported separately outside this manifest (see README.md and DEVELOPMENT_LOG.md).",
+    "Exact hardware PWM/0x4412 interaction and real-time CPU cost are untested offline.",
+    "Timing is quantized to the main-loop tick (~8 ms in stock firmware); transition/unread EASE table uses 8ms steps (elapsed>>3 / t>>3), up to 8ms phase quantization.",
+    "Running vs continuous float model max difference up to ~25 LSB during the inhale rising edge of an entering edge key (8ms tick + 8-bit activation quantization); steady/peak within a few LSB.",
+    "If a non-running state change is detected mid-transition, the current visible levels are re-snapshotted and the 1000+1000ms transition restarts (last change wins).",
+    "State changes while mode12 is off only latch the state byte; on re-entry the engine renders the current state from t=0 without a transition; leaving mode12 cancels any transition.",
+    "XRAM 0x0C00-0x0CFF availability relies on the static DPTR-immediate scan and reset clear; no computed pointer is formally proven absent.",
+    "Animation virtual delta is clamped to 100 ms per tick on long stalls; transition elapsed uses the full mod-1000 real delta.",
+    "The HTML preview is interactive and replays running when the same running button is clicked; firmware treats same-state writes (including state 1) as a pure no-op.",
+    "Non-running targets always run the 1000ms full-bright phase even if the old visible picture was already dark (no skip)."
+  ]
+}

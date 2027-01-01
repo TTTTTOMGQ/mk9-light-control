@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MK9 status light",
+    "description": "Shows the highest-priority DeepSeek Harness status on a Lenovo MK9 keyboard's status light. The browser half reads the sessions visible in the left sidebar and sends one number (0-6) to the Host, which drives the keyboard's HID report 0x05 through a native Rust Windows helper (no Python, .NET, or other runtime required). Priority: waiting for answer > waiting for approval > plan review > error > unread completion > running > idle. Requires the MK9 firmware with the status-light command; the light stays idle when the keyboard is not connected or no session status is known."
+  }
+}

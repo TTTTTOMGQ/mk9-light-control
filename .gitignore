@@ -1,0 +1,16 @@
+# Local development, toolchains and test output
+.tmp/
+# Never commit firmware dumps, backups, or build artifacts
+backups/
+*.bin
+*.dll
+*.zip
+*.pyc
+*.meta.json
+*.log
+out/
+out-mode12/
+tests/plugin/rust-native/signal_probe.exe
+__pycache__/
+.DS_Store
+Thumbs.db

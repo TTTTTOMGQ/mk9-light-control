@@ -1,0 +1,291 @@
+{
+  "schema": "mk9-lighting-config-v3",
+  "version": 3,
+  "name": "MK9 status-light firmware v3 locked configuration (aligned to latest HTML preview)",
+  "locked": true,
+  "source": "locked 2026-12-31; behavior baseline: HTML preview sha256 73f6388aa0375df34e7cca59dbe88abf18322833be156e5f6ed6653980148aec",
+  "speed": 0.9,
+  "light_up_curve": "inhale_peak",
+  "curve_index_0based": 1,
+  "curve_note": "light_up_curve=inhale_peak corresponds to latest HTML data-curve=1 (0-based: 0=smooth, 1=inhale_peak, 2=continuous_breathing). Running executes inhale peak only; continuous breathing light-up curve is not compiled.",
+  "endpointCount": 0,
+  "legDur": 2.4,
+  "breathPeriod": 2.4,
+  "answerFreq": 2,
+  "errorPhase": 220,
+  "basePeak": 100,
+  "planPeak": 48,
+  "valley": 15,
+  "running": {
+    "weights": [
+      0.3,
+      0.8,
+      0.8,
+      0.3
+    ],
+    "weights_8bit": [
+      77,
+      204,
+      204,
+      77
+    ],
+    "fill_step_ms": 180,
+    "fill_total_ms": 720,
+    "leg_dur_ms": 2400,
+    "leg_ease": "(1 - cos(pi*u)) / 2",
+    "endpoint_count": 0,
+    "overhang": 4,
+    "right_max": 12,
+    "left_min": -4,
+    "leg_span": 16,
+    "fill_curve": "inhale_peak",
+    "fill_note": "F1→F4 every 180ms base interval, light from 0 with current curve; overlaps naturally and joins the first rightward leg."
+  },
+  "f5_f8_weights": [
+    0.5,
+    0.8,
+    0.8,
+    0.5
+  ],
+  "f5_f8_weights_8bit": [
+    128,
+    204,
+    204,
+    128
+  ],
+  "f5_f8_note": "Fixed F5-F8 states (states 2,3,4,5,6) use F5/F8=50%, F6/F7=80%. Running four-key window keeps RUNNING_WEIGHTS [0.30,0.80,0.80,0.30].",
+  "inhale_peak": {
+    "curve": "inhale_peak",
+    "peak_amp": 1.2,
+    "peak_at_ms": 135,
+    "total_ms": 300,
+    "rise": "amp * smoothEase(age / peak_at_ms)",
+    "fall": "1 + (amp - 1) * (1 - smoothEase((age - peak_at_ms) / (total_ms - peak_at_ms)))",
+    "smooth_ease": "p*p*(3-2*p)",
+    "steady_after_ms": 300
+  },
+  "breathing": {
+    "approval_period_ms": 2400,
+    "plan_period_ms": 2400,
+    "answer_period_ms": 1200,
+    "answer_freq": 2,
+    "valley_pct": 15,
+    "plan_peak_pct": 48,
+    "base_peak_pct": 100,
+    "weights": [
+      0.5,
+      0.8,
+      0.8,
+      0.5
+    ],
+    "wave": "0.5 - 0.5*cos(2*pi*t/period)",
+    "level": "peak * (valley + (1-valley)*wave)"
+  },
+  "error": {
+    "phase_ms": 220,
+    "phase_a_keys": [
+      "F5",
+      "F7"
+    ],
+    "phase_b_keys": [
+      "F6",
+      "F8"
+    ],
+    "weights": [
+      0.5,
+      0.8,
+      0.8,
+      0.5
+    ],
+    "phase_a_levels_8bit": {
+      "F5": 128,
+      "F7": 204
+    },
+    "phase_b_levels_8bit": {
+      "F6": 204,
+      "F8": 128
+    },
+    "no_dark_gap": true
+  },
+  "unread": {
+    "keys": [
+      "F5",
+      "F6",
+      "F7",
+      "F8"
+    ],
+    "weights": [
+      0.5,
+      0.8,
+      0.8,
+      0.5
+    ],
+    "weights_8bit": [
+      128,
+      204,
+      204,
+      128
+    ],
+    "breathing": false,
+    "fade_in_ms": 1000,
+    "fade_in_clock": "state animTime (scaled by speed 0.9, real ~1111ms); smoothEase(age/1000)",
+    "after_fade_in": "constant F5/F8=50%, F6/F7=80% x basePeak; no breathing, no flashing"
+  },
+  "transition": {
+    "applies_to": "all non-running targets (states 0,2,3,4,5,6) when target state changes",
+    "running_target": "state 1 enters directly from any state or mid-transition: clear transition, reset running animation/tracks, render at t=0; no full-bright/fade",
+    "full_bright_ms": 1000,
+    "fade_to_dark_ms": 1000,
+    "total_ms": 2000,
+    "speed_scaled": false,
+    "clock": "real ms, not scaled by speed",
+    "full_bright_formula": "levels[k] = snapshot[k] + (basePeak - snapshot[k]) * smoothEase(elapsed/1000); basePeak=1.0 => all 12 keys reach 100%",
+    "fade_formula": "levels[k] = basePeak * (1 - smoothEase((elapsed-1000)/1000)); all 12 keys equal",
+    "snapshot": "current visible 12-key levels at transition start (or mid-transition retarget)",
+    "old_state_animation": "frozen during transition; target state animTime stays 0",
+    "after_fade": "transition cleared; target state starts at animTime=0; idle stays all dark",
+    "retarget_rule": "last change wins; snapshot = currently visible 12-key levels (mid full-bright/fade values); elapsed resets to 0; target animTime=0",
+    "same_state_write": "pure no-op (does not restart transition or animation)",
+    "enter_mode12": "no transition; render current state at t=0 directly",
+    "leave_mode12": "cancel transition, do not write 0x08CF; re-enter renders current state at t=0 directly"
+  },
+  "mapping": {
+    "F1_F12_internal_led_indices": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "F5_F8_internal_led_indices": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "led_table_start": 2255,
+    "led_table_size": 126,
+    "level_range": [
+      0,
+      255
+    ],
+    "note": "F5=index6, F6=index7, F7=index8, F8=index9; 0x08CF + index"
+  },
+  "states": [
+    {
+      "id": 0,
+      "key": "idle",
+      "name": "空闲",
+      "ui_index": 1,
+      "description": "F1–F12 全部熄灭（上电默认状态）。"
+    },
+    {
+      "id": 1,
+      "key": "running",
+      "name": "进行中",
+      "ui_index": 2,
+      "description": "F1→F4 按 180ms 间隔吸气峰值渐亮并交叠，随后四格窗口 [0.30,0.80,0.80,0.30] 以 Easy Ease 往返，端点滑出 0 颗（右 x=12、左 x=-4），全部离开时全灭后折返；仅 F1–F12。切到进行中直接 t=0，不过渡。"
+    },
+    {
+      "id": 2,
+      "key": "approval",
+      "name": "等待审批",
+      "ui_index": 3,
+      "description": "仅 F5–F8 同步呼吸，F5/F8=50%、F6/F7=80%，周期 breathPeriod=2.4s（anim 时间），谷值 15%。"
+    },
+    {
+      "id": 3,
+      "key": "plan",
+      "name": "计划待审",
+      "ui_index": 4,
+      "description": "仅 F5–F8 同步呼吸，同等待审批频率，峰值×48%。"
+    },
+    {
+      "id": 4,
+      "key": "answer",
+      "name": "等待回答",
+      "ui_index": 5,
+      "description": "仅 F5–F8 同步呼吸，峰值与等待审批一致，频率×2.0（周期 1.2s）。"
+    },
+    {
+      "id": 5,
+      "key": "unread",
+      "name": "未读完成",
+      "ui_index": 6,
+      "description": "仅 F5–F8：进入时从全灭按 smoothEase(t/1000) 用状态 animTime 渐亮约 1s（真实约 1.111s）到 F5/F8=50%、F6/F7=80%，之后常亮，不呼吸不闪烁。"
+    },
+    {
+      "id": 6,
+      "key": "error",
+      "name": "运行出错",
+      "ui_index": 7,
+      "description": "仅 F5/F7 与 F6/F8 两相直接交替，每相 220ms（anim 时间）；F5/F8=50%、F6/F7=80%；无全灭间隙。"
+    }
+  ],
+  "priority": {
+    "owner": "host",
+    "firmware_does_not_aggregate": true,
+    "description": "主机端按多个会话汇总，只把最高的单个状态号通过 0x05/0x53 发给固件；固件不做优先级聚合。",
+    "highest_first": [
+      "waiting_answer",
+      "waiting_approval",
+      "plan_review",
+      "error",
+      "unread_complete",
+      "running",
+      "idle"
+    ],
+    "highest_first_names_zh": [
+      "等待回答",
+      "等待审批",
+      "计划待审",
+      "运行出错",
+      "未读完成",
+      "进行中",
+      "空闲"
+    ],
+    "highest_first_state_ids": [
+      4,
+      2,
+      3,
+      6,
+      5,
+      1,
+      0
+    ]
+  },
+  "transport": {
+    "report": "HID Feature Report 0x05 (6 bytes): [0x05, 0x53, state, 0x00, 0x00, 0x00]",
+    "report_buffer_xram": 4352,
+    "state_range": [
+      0,
+      6
+    ],
+    "invalid_state": "ignored (>6)",
+    "same_state": "ignored / pure no-op (no transition, no animation restart; applies to all states including 1)",
+    "legacy_isp": "[0x05,0x75,0,0,0,0] unchanged -> 0x5795 -> 0x7B00",
+    "power_on_default_state": 0,
+    "note": "Latest HTML preview replays running when its same state button is clicked again; firmware follows the task/v2 contract instead: same-state write is a pure no-op for every state."
+  },
+  "firmware": {
+    "code_origin": 23040,
+    "tables_origin": 24640,
+    "allowed_flash_region": [
+      23040,
+      25599
+    ],
+    "gating": "Game Mode 12 only (bit 0x22.3); state 0 in mode 12 = all off; Game Mode flash config/profile untouched",
+    "global_brightness": "existing 0x4412 total brightness still applies",
+    "tick_timebase": "read XRAM 0x0AF9(hi)/0x0AFA(lo) 1ms counter delta; main-loop tick ~8ms; animation virtual ms = 0.9x real via frac10; transition elapsed real ms (1000+1000)",
+    "tables_end": 25484,
+    "blob_end_exclusive": 25485,
+    "note": "v3 code 0x5A00..0x6020 (code_end exclusive 0x6020), zero gap 0x6020..0x603F, tables 0x6040..0x638C, zero tail 0x638D..0x63FF; 0x6400+ untouched"
+  }
+}

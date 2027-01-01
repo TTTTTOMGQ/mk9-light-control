@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="description" content="联想 MK9 键盘 F1–F12 白光状态灯动画预览：用十二颗键帽排演 DSH 的七种会话状态，参数现场可调。">
+  <title>联想 MK9 · F1–F12 状态灯动画预览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121315'/%3E%3Crect x='17' y='22' width='8' height='24' rx='2.5' fill='%23fff6e4'/%3E%3Crect x='28' y='16' width='8' height='32' rx='2.5' fill='%23fff6e4'/%3E%3Crect x='39' y='26' width='8' height='20' rx='2.5' fill='%23fff6e4'/%3E%3C/svg%3E">
+  <style>
+
+:root {
+  --bg: #08090b;
+  --panel: #141518;
+  --panel-deep: #0d0e11;
+  --ink: #f2eee4;
+  --ink-soft: #bbb6ab;
+  --muted: #89857b;
+  --faint: #66635c;
+  --line: rgba(244, 239, 228, .11);
+  --line-strong: rgba(244, 239, 228, .2);
+  --led: #fff6e4;
+  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: "Cascadia Code", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --max: 1220px;
+  --ease: cubic-bezier(.2, .7, .25, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; background: #08090b; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  background:
+    radial-gradient(1050px 560px at 50% -6%, rgba(255, 243, 221, .075), transparent 64%),
+    radial-gradient(800px 620px at 105% 102%, rgba(208, 220, 240, .04), transparent 62%),
+    linear-gradient(180deg, #0c0d10 0%, #08090b 52%, #0b0c0e 100%);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .5;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .024) 0, rgba(255, 255, 255, .024) 1px, transparent 1px, transparent 4px);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 38%, transparent 44%, rgba(0, 0, 0, .5) 100%);
+}
+button { font: inherit; color: inherit; }
+p, h1, h2, h3 { margin-top: 0; }
+::selection { background: rgba(244, 239, 228, .24); color: #fff; }
+
+.shell {
+  position: relative;
+  z-index: 1;
+  width: min(var(--max), calc(100% - 56px));
+  margin: 0 auto;
+  padding: 26px 0 34px;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+.brand-mark { width: 28px; height: 28px; flex: 0 0 auto; color: var(--led); filter: drop-shadow(0 0 8px rgba(255, 244, 222, .28)); }
+.brand-name { font-size: 13px; font-weight: 650; letter-spacing: .08em; color: var(--ink); white-space: nowrap; }
+.brand-divider { width: 1px; height: 12px; background: var(--line-strong); }
+.brand-sub { font-size: 12px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+.top-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .09em;
+  color: var(--faint);
+}
+.top-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .7; }
+
+/* ---------- intro ---------- */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 17px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .2em;
+  color: var(--muted);
+}
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: rgba(244, 239, 228, .36); flex: 0 0 auto; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(290px, .72fr);
+  align-items: end;
+  gap: 34px 54px;
+  padding: 48px 0 38px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  color: #f1ecdf;
+  text-wrap: balance;
+}
+.hero h1 .lit { color: #fffaf1; text-shadow: 0 0 38px rgba(255, 242, 220, .34); }
+.hero-copy { padding-bottom: 5px; }
+.hero-copy p {
+  margin: 0;
+  padding-left: 21px;
+  border-left: 1px solid rgba(244, 239, 228, .17);
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+
+.noscript {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  border: 1px solid rgba(244, 239, 228, .24);
+  border-radius: 10px;
+  background: rgba(244, 239, 228, .06);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* ---------- console ---------- */
+.console {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(244, 239, 228, .13);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #16171b 0%, #111216 48%, #0d0e11 100%);
+  box-shadow: 0 36px 90px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .055);
+}
+.console::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 130px;
+  pointer-events: none;
+  background: radial-gradient(620px 130px at 50% 0, rgba(255, 244, 224, .055), transparent 72%);
+}
+
+.state-rail {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 15px 17px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .022), rgba(255, 255, 255, 0));
+}
+.state-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 8px;
+  border: 1px solid rgba(244, 239, 228, .11);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .027);
+  color: #c9c4b9;
+  font-size: 13.5px;
+  font-weight: 550;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+.state-btn::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .3;
+  transition: opacity .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.state-btn:hover { border-color: rgba(255, 246, 228, .27); background: rgba(255, 246, 228, .07); color: var(--ink); }
+.state-btn:hover::before { opacity: .7; }
+.state-btn[aria-pressed="true"] {
+  border-color: #fffaf0;
+  background: linear-gradient(180deg, #faf5ea 0%, #e6dfd1 100%);
+  color: #181714;
+  font-weight: 650;
+  box-shadow: 0 0 0 1px rgba(255, 250, 240, .2), 0 8px 26px rgba(255, 243, 220, .16);
+}
+.state-btn[aria-pressed="true"]::before {
+  background: #fffdf8;
+  opacity: 1;
+  box-shadow: 0 0 6px 1.5px rgba(255, 255, 255, .95), 0 0 14px 4px rgba(255, 246, 226, .6);
+}
+.state-btn:active { transform: translateY(1px); }
+.state-btn:focus-visible, .action-btn:focus-visible {
+  outline: 2px solid #fff6e4;
+  outline-offset: 3px;
+}
+
+.stage { position: relative; z-index: 1; padding: 27px 27px 17px; }
+.stage-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 22px 32px;
+  padding: 1px 5px 20px;
+}
+.state-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 11px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .14em;
+  color: var(--muted);
+}
+.state-kicker .k-index { color: var(--led); }
+.state-kicker .k-total { color: var(--faint); }
+.pause-chip {
+  margin-left: 6px;
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 246, 228, .38);
+  border-radius: 5px;
+  color: var(--led);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  background: rgba(255, 246, 228, .07);
+}
+#stateName {
+  margin: 0 0 10px;
+  color: #fbf7ee;
+  font-size: clamp(30px, 3vw, 39px);
+  font-weight: 680;
+  line-height: 1.12;
+  letter-spacing: -.01em;
+}
+#stateDesc {
+  max-width: 45em;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.state-note {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  max-width: 45em;
+  margin: 11px 0 0;
+  padding: 9px 13px;
+  border-left: 2px solid rgba(255, 246, 228, .58);
+  background: rgba(255, 246, 228, .05);
+  color: #e8e2d6;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.state-note::before {
+  content: "判定";
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--muted);
+}
+.priority-note {
+  max-width: 52em;
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.75;
+  letter-spacing: .01em;
+}
+.priority-note span {
+  margin-right: 8px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .08em;
+}
+
+.telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(88px, auto));
+  overflow: hidden;
+  align-self: start;
+  border: 1px solid rgba(244, 239, 228, .1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .018);
+}
+.telem { min-width: 0; padding: 10px 13px 10px; }
+.telem + .telem { border-left: 1px solid rgba(244, 239, 228, .09); }
+.telem-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+.telem-value {
+  display: block;
+  color: #f4efe5;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.figure { margin: 0; }
+.keyboard-screen { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+.deck-group { font-family: var(--mono); font-size: 8.6px; font-weight: 600; letter-spacing: 2.4px; fill: #f4efe4; fill-opacity: .33; }
+.deck-engrave { font-family: var(--mono); font-size: 8.2px; font-weight: 600; letter-spacing: 2px; fill: #f4efe4; fill-opacity: .23; }
+.key-legend { font-family: var(--sans); font-size: 32px; font-weight: 600; letter-spacing: .2px; }
+.key-legend-base { fill: #c8c3b7; }
+.key-legend-lit { fill: #fffaf0; }
+
+.stage-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 9px 5px 0;
+  font-family: var(--mono);
+  font-size: 9.8px;
+  letter-spacing: .06em;
+  color: rgba(244, 239, 228, .34);
+}
+
+/* ---------- tuner ---------- */
+.tuner {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  padding: 25px 28px 26px;
+  border: 1px solid rgba(244, 239, 228, .1);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(21, 22, 26, .9) 0%, rgba(12, 13, 16, .9) 100%);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+.tuner-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin-bottom: 23px;
+}
+.tuner-head .eyebrow { margin-bottom: 12px; }
+.tuner-head h2 {
+  margin: 0 0 9px;
+  color: #f8f4ea;
+  font-size: clamp(25px, 2.5vw, 34px);
+  font-weight: 680;
+  line-height: 1.16;
+  letter-spacing: -.015em;
+}
+.tuner-lede { max-width: 43em; margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+.tuner-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(244, 239, 228, .16);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .026);
+  color: #e8e2d6;
+  font-size: 12.5px;
+  font-weight: 550;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+.action-btn:hover { border-color: rgba(255, 246, 228, .32); background: rgba(255, 246, 228, .08); color: #fffaf0; }
+.action-btn:active { transform: translateY(1px); }
+.action-btn.is-paused { border-color: rgba(255, 246, 228, .55); background: rgba(255, 246, 228, .1); color: #fffaf0; box-shadow: 0 0 20px rgba(255, 244, 222, .1); }
+.action-icon { width: 11px; height: 12px; flex: 0 0 auto; }
+.action-btn .icon-play { display: none; }
+.action-btn.is-paused .icon-pause { display: none; }
+.action-btn.is-paused .icon-play { display: inline-block; }
+
+.curve-picker {
+  margin-bottom: 24px;
+  padding-bottom: 21px;
+  border-bottom: 1px solid rgba(244, 239, 228, .085);
+}
+.curve-picker .group-head { margin-bottom: 13px; }
+.curve-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 720px;
+}
+.endpoint-options { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
+.curve-btn, .endpoint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid rgba(244, 239, 228, .11);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .027);
+  color: #c9c4b9;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+.curve-btn:hover, .endpoint-btn:hover { border-color: rgba(255, 246, 228, .27); background: rgba(255, 246, 228, .07); color: var(--ink); }
+.curve-btn:active, .endpoint-btn:active { transform: translateY(1px); }
+.curve-btn[aria-pressed="true"], .endpoint-btn[aria-pressed="true"] {
+  border-color: #fffaf0;
+  background: linear-gradient(180deg, #faf5ea 0%, #e6dfd1 100%);
+  color: #181714;
+  font-weight: 650;
+  box-shadow: 0 0 0 1px rgba(255, 250, 240, .2), 0 8px 26px rgba(255, 243, 220, .16);
+}
+.curve-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: .72;
+}
+.curve-btn[aria-pressed="true"] .curve-no { opacity: 1; }
+.curve-btn:focus-visible, .endpoint-btn:focus-visible { outline: 2px solid #fff6e4; outline-offset: 3px; }
+.curve-hint { max-width: 62em; margin: 11px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+.tuner-group + .tuner-group { margin-top: 27px; }
+.group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  margin-bottom: 16px;
+}
+.group-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid rgba(244, 239, 228, .2);
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.group-head h3 { margin: 0; color: #eee9dd; font-size: 14px; font-weight: 620; letter-spacing: .18em; }
+.group-en { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .18em; color: var(--faint); }
+.group-line { flex: 1 1 40px; height: 1px; min-width: 20px; background: rgba(244, 239, 228, .1); }
+.group-head p { flex: 0 1 100%; margin: 2px 0 0; color: var(--faint); font-size: 12px; line-height: 1.65; }
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px 34px;
+}
+.control {
+  display: block;
+  min-width: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(244, 239, 228, .085);
+}
+.control-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.control-label { color: #ddd7cb; font-size: 13px; font-weight: 550; line-height: 1.45; letter-spacing: .02em; }
+.control-value {
+  flex: 0 0 auto;
+  display: inline-block;
+  min-width: 68px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 246, 228, .14);
+  border-radius: 6px;
+  background: rgba(255, 246, 228, .05);
+  color: var(--led);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  --fill: 50%;
+}
+.range::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 246, 228, .86) 0%, rgba(255, 246, 228, .86) var(--fill), rgba(255, 255, 255, .14) var(--fill), rgba(255, 255, 255, .14) 100%);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 2px solid #131417;
+  border-radius: 50%;
+  background: #fff8ea;
+  box-shadow: 0 0 0 1px rgba(255, 246, 228, .52), 0 0 14px rgba(255, 243, 220, .32);
+  transition: box-shadow .18s ease, transform .18s ease;
+}
+.range:hover::-webkit-slider-thumb { box-shadow: 0 0 0 1px rgba(255, 246, 228, .85), 0 0 0 5px rgba(255, 246, 228, .08), 0 0 18px rgba(255, 243, 220, .5); }
+.range:active::-webkit-slider-thumb { transform: scale(1.08); }
+.range::-moz-range-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 246, 228, .86) 0%, rgba(255, 246, 228, .86) var(--fill), rgba(255, 255, 255, .14) var(--fill), rgba(255, 255, 255, .14) 100%);
+}
+.range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #131417;
+  border-radius: 50%;
+  background: #fff8ea;
+  box-shadow: 0 0 0 1px rgba(255, 246, 228, .52), 0 0 14px rgba(255, 243, 220, .32);
+}
+.range:focus { outline: none; }
+.range:focus-visible { outline: 2px solid rgba(255, 246, 228, .88); outline-offset: 2px; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 21px 4px 0;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: .05em;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1020px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 34px 0 30px; }
+  .hero h1 { font-size: clamp(34px, 8.2vw, 68px); }
+  .hero-copy { max-width: 44em; }
+}
+@media (max-width: 900px) {
+  .state-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .telemetry { justify-self: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+}
+@media (max-width: 640px) {
+  .shell { width: calc(100% - 24px); padding-top: 15px; padding-bottom: 24px; }
+  .topbar { padding-bottom: 14px; gap: 10px 18px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 24px; height: 24px; }
+  .brand-name { font-size: 12px; }
+  .brand-sub { font-size: 11px; }
+  .top-meta { font-size: 9.5px; gap: 7px; }
+  .hero { padding: 26px 0 24px; gap: 17px; }
+  .hero .eyebrow { margin-bottom: 13px; font-size: 9.5px; letter-spacing: .15em; }
+  .hero-copy p { padding-left: 15px; font-size: 13.5px; line-height: 1.8; }
+  .console { border-radius: 21px; }
+  .state-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 11px 11px; }
+  .state-btn { min-height: 43px; font-size: 13px; border-radius: 9px; }
+  .stage { padding: 19px 9px 13px; }
+  .stage-head { padding: 0 7px 15px; gap: 14px; }
+  .state-kicker { margin-bottom: 9px; font-size: 9.5px; }
+  #stateName { font-size: 28px; margin-bottom: 8px; }
+  #stateDesc { font-size: 13.5px; line-height: 1.75; }
+  .state-note { flex-direction: column; gap: 3px; padding: 8px 10px; font-size: 12.5px; }
+  .telemetry { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 10px; }
+  .telem { padding: 9px 9px 8px; }
+  .telem-label { font-size: 9px; letter-spacing: .1em; margin-bottom: 5px; }
+  .telem-value { font-size: 11px; }
+  .stage-foot { padding: 7px 7px 0; font-size: 8.8px; flex-direction: column; gap: 2px; }
+  .tuner { margin-top: 14px; padding: 19px 15px 20px; border-radius: 20px; }
+  .tuner-head { margin-bottom: 19px; gap: 14px; }
+  .tuner-actions { width: 100%; }
+  .action-btn { flex: 1 1 0; min-height: 40px; }
+  .curve-picker { margin-bottom: 19px; padding-bottom: 17px; }
+  .curve-options { grid-template-columns: minmax(0, 1fr); }
+  .endpoint-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .curve-hint { font-size: 11.5px; }
+  .controls-grid { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .group-head p { font-size: 11.5px; }
+  .control { padding-bottom: 13px; }
+  .control-top { margin-bottom: 7px; }
+  .control-label { font-size: 12.5px; }
+  .control-value { font-size: 11.5px; }
+  .footer { padding-top: 16px; font-size: 9px; flex-direction: column; gap: 4px; }
+}
+
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
+        <rect x="6" y="9.5" width="4" height="9" rx="1.2" fill="currentColor" fill-opacity="0.45"/>
+        <rect x="12" y="6" width="4" height="13" rx="1.2" fill="currentColor"/>
+        <rect x="18" y="11.5" width="4" height="7" rx="1.2" fill="currentColor" fill-opacity="0.3"/>
+      </svg>
+      <span class="brand-name">联想 MK9</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-sub">F1–F12 状态灯预览</span>
+    </div>
+    <div class="top-meta" aria-label="演示说明">
+      <span>离线单文件</span><span class="dot" aria-hidden="true"></span>
+      <span>纯前端动画</span><span class="dot" aria-hidden="true"></span>
+      <span>不碰键盘</span>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="pageTitle">
+    <div>
+      <p class="eyebrow">LENOVO MK9 · WHITE LED F-ROW</p>
+      <h1 id="pageTitle">把 F1–F12，<br><span class="lit">点亮</span>成会话状态。</h1>
+    </div>
+    <div class="hero-copy">
+      <p>联想 MK9 只有白光，没有颜色可借，状态只能靠明暗、节奏和范围来讲。这里用十二颗键帽排演 DSH 的七种会话状态——先看一版动画，参数现场可调，不写固件，也不碰键盘。</p>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">这版动画需要启用 JavaScript 才能驱动；请换用支持 JavaScript 的现代浏览器打开这个文件。</p></noscript>
+
+  <section class="console" aria-label="F1–F12 状态灯演示台">
+    <div class="state-rail" role="group" aria-label="选择会话状态">
+        <button class="state-btn" type="button" data-state="0" aria-pressed="false">空闲</button>
+        <button class="state-btn" type="button" data-state="1" aria-pressed="true">进行中</button>
+        <button class="state-btn" type="button" data-state="2" aria-pressed="false">等待审批</button>
+        <button class="state-btn" type="button" data-state="3" aria-pressed="false">计划待审</button>
+        <button class="state-btn" type="button" data-state="4" aria-pressed="false">等待回答</button>
+        <button class="state-btn" type="button" data-state="5" aria-pressed="false">未读完成</button>
+        <button class="state-btn" type="button" data-state="6" aria-pressed="false">运行出错</button>
+    </div>
+    <div class="stage">
+      <div class="stage-head">
+        <div class="state-readout">
+          <p class="state-kicker"><span>当前状态</span><span class="k-index" id="stateIndex">02</span><span class="k-total">/ 07</span><span class="pause-chip" id="pauseChip" hidden>已暂停</span></p>
+          <h2 id="stateName" aria-live="polite">进行中</h2>
+          <p id="stateDesc">进入后 F1→F4 以约 180 ms/颗 的短间隔交叠渐亮（每颗按当前亮起曲线从 0 起亮），随后四格窗口仍按 Easy Ease 往返，并会继续滑出 F1–F12 边界，直到剩 2 颗（左 F1–F2 / 右 F11–F12）再折返。中段亮度从左到右为 30% / 80% / 80% / 30%×基础峰值；滑出后尾灯自然为 30% 低亮，其余为 80% 峰值。当前亮起曲线：1 · 平滑到位。</p>
+          <p class="state-note" id="stateNote" hidden></p>
+          <p class="priority-note"><span>多会话优先级（高 → 低）</span>等待回答 &gt; 等待审批 &gt; 计划待审 &gt; 运行出错 &gt; 未读完成 &gt; 进行中 &gt; 空闲</p>
+          <p class="priority-note"><span>状态切换</span>切到“进行中”直接从当前画面进入（t=0，不走全亮过渡）；切到其它状态时先从当前画面平滑渐亮到 F1–F12 全亮（约 1 秒，按基础峰值），再平滑渐暗到全灭（约 1 秒），然后才进入新状态；切到空闲也先全亮、再渐暗到全灭后保持空闲。</p>
+        </div>
+        <div class="telemetry" role="group" aria-label="实时读数">
+          <div class="telem"><span class="telem-label">亮起</span><strong class="telem-value" id="teleGroup">F1</strong></div>
+          <div class="telem"><span class="telem-label" id="teleBeatLabel">填充 · 模式 1</span><strong class="telem-value" id="teleBeat">180 ms/颗</strong></div>
+          <div class="telem"><span class="telem-label">峰值</span><strong class="telem-value" id="telePeak">80%</strong></div>
+        </div>
+      </div>
+      <figure class="figure">
+        <svg id="keyboard-screen" class="keyboard-screen" viewBox="0 0 900 310" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="kbTitle kbDesc" xmlns="http://www.w3.org/2000/svg">
+          <title id="kbTitle">联想 MK9 F1–F12 状态灯示意</title>
+          <desc id="kbDesc">十二颗深色键帽排成一行，当前为“进行中”。</desc>
+          <defs>
+            <linearGradient id="deckGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#24272c"/>
+              <stop offset="0.42" stop-color="#15171b"/>
+              <stop offset="1" stop-color="#0b0c0f"/>
+            </linearGradient>
+            <radialGradient id="deckSheen" cx="50%" cy="0%" r="76%">
+              <stop offset="0" stop-color="#fff4e2" stop-opacity="0.12"/>
+              <stop offset="0.55" stop-color="#fff4e2" stop-opacity="0.025"/>
+              <stop offset="1" stop-color="#fff4e2" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="plateStroke" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff7e7" stop-opacity="0.3"/>
+              <stop offset="0.3" stop-color="#fff7e7" stop-opacity="0.07"/>
+              <stop offset="0.78" stop-color="#fff7e7" stop-opacity="0.03"/>
+              <stop offset="1" stop-color="#000000" stop-opacity="0.4"/>
+            </linearGradient>
+            <linearGradient id="wellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#050607"/>
+              <stop offset="1" stop-color="#0c0d10"/>
+            </linearGradient>
+            <pattern id="brushed" width="9" height="5" patternUnits="userSpaceOnUse">
+              <rect width="9" height="1" fill="#ffffff" fill-opacity="0.035"/>
+              <rect y="2.5" width="9" height="1" fill="#000000" fill-opacity="0.16"/>
+            </pattern>
+            <clipPath id="plateClip"><rect x="8" y="6" width="884" height="298" rx="26"/></clipPath>
+            <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed="9" stitchTiles="stitch"/>
+              <feColorMatrix type="saturate" values="0"/>
+            </filter>
+            <filter id="keyShadow" x="-40%" y="-40%" width="180%" height="190%">
+              <feGaussianBlur stdDeviation="5.5"/>
+            </filter>
+            <filter id="edgeBlur" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="4.2"/>
+            </filter>
+            <filter id="leakBlur" x="-80%" y="-300%" width="260%" height="700%">
+              <feGaussianBlur stdDeviation="6.5"/>
+            </filter>
+            <filter id="microBlur" x="-20%" y="-200%" width="140%" height="500%">
+              <feGaussianBlur stdDeviation="0.65"/>
+            </filter>
+            <filter id="legendGlow" x="-70%" y="-90%" width="240%" height="280%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="1.35" result="near"/>
+              <feGaussianBlur in="SourceGraphic" stdDeviation="4.4" result="far"/>
+              <feMerge>
+                <feMergeNode in="far"/>
+                <feMergeNode in="near"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <linearGradient id="topGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3c3f45"/>
+              <stop offset="0.46" stop-color="#2c2f34"/>
+              <stop offset="1" stop-color="#1c1e22"/>
+            </linearGradient>
+            <linearGradient id="sideGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#191b1f"/>
+              <stop offset="0.55" stop-color="#0f1013"/>
+              <stop offset="1" stop-color="#07080a"/>
+            </linearGradient>
+            <linearGradient id="washGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff6e6" stop-opacity="0"/>
+              <stop offset="0.55" stop-color="#fff6e6" stop-opacity="0"/>
+              <stop offset="0.86" stop-color="#fff6e6" stop-opacity="0.16"/>
+              <stop offset="1" stop-color="#fff6e6" stop-opacity="0.48"/>
+            </linearGradient>
+            <radialGradient id="auraGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff8ec" stop-opacity="0.92"/>
+              <stop offset="0.3" stop-color="#fff2dc" stop-opacity="0.44"/>
+              <stop offset="0.62" stop-color="#ffe9c9" stop-opacity="0.12"/>
+              <stop offset="1" stop-color="#ffe6c4" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g id="deck" aria-hidden="true">
+            <rect x="8" y="6" width="884" height="298" rx="26" fill="url(#deckGrad)" stroke="url(#plateStroke)" stroke-width="1.2"/>
+            <g clip-path="url(#plateClip)">
+              <rect x="8" y="6" width="884" height="298" fill="url(#deckSheen)"/>
+              <rect x="8" y="6" width="884" height="298" fill="url(#brushed)" opacity="0.7"/>
+              <rect x="8" y="6" width="884" height="298" fill="#808080" filter="url(#grain)" opacity="0.14" style="mix-blend-mode:overlay"/>
+            </g>
+            <rect x="22" y="50" width="856" height="142" rx="18" fill="url(#wellGrad)" stroke="#fff7e7" stroke-opacity="0.045" stroke-width="1"/>
+            <path d="M 40 52 H 860" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+            <line x1="36" y1="213" x2="864" y2="213" stroke="#f4efe4" stroke-opacity="0.08"/>
+            <text x="166.667" y="233" text-anchor="middle" class="deck-group">F1–F4</text>
+            <text x="450" y="233" text-anchor="middle" class="deck-group">F5–F8</text>
+            <text x="733.333" y="233" text-anchor="middle" class="deck-group">F9–F12</text>
+            <text x="35" y="279" class="deck-engrave">LENOVO MK9</text>
+            <text x="865" y="279" text-anchor="end" class="deck-engrave">WHITE LED · 12 KEYS</text>
+          </g>
+          <g id="keys">
+        <g class="key" data-index="0">
+          <rect class="key-shadow" x="36" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="63.417" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="32" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="36" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="32" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="39" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="32" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="32" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="33" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="63.417" y="123" text-anchor="middle" dominant-baseline="central">F1</text>
+          <text class="key-legend key-legend-lit" x="63.417" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F1</text>
+        </g>
+        <g class="key" data-index="1">
+          <rect class="key-shadow" x="104.833" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="132.25" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="100.833" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="104.833" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="100.833" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="107.833" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="100.833" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="100.833" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="101.833" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="132.25" y="123" text-anchor="middle" dominant-baseline="central">F2</text>
+          <text class="key-legend key-legend-lit" x="132.25" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F2</text>
+        </g>
+        <g class="key" data-index="2">
+          <rect class="key-shadow" x="173.667" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="201.083" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="169.667" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="173.667" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="169.667" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="176.667" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="169.667" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="169.667" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="170.667" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="201.083" y="123" text-anchor="middle" dominant-baseline="central">F3</text>
+          <text class="key-legend key-legend-lit" x="201.083" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F3</text>
+        </g>
+        <g class="key" data-index="3">
+          <rect class="key-shadow" x="242.5" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="269.917" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="238.5" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="242.5" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="238.5" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="245.5" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="238.5" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="238.5" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="239.5" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="269.917" y="123" text-anchor="middle" dominant-baseline="central">F4</text>
+          <text class="key-legend key-legend-lit" x="269.917" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F4</text>
+        </g>
+        <g class="key" data-index="4">
+          <rect class="key-shadow" x="319.333" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="346.75" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="315.333" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="319.333" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="315.333" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="322.333" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="315.333" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="315.333" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="316.333" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="346.75" y="123" text-anchor="middle" dominant-baseline="central">F5</text>
+          <text class="key-legend key-legend-lit" x="346.75" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F5</text>
+        </g>
+        <g class="key" data-index="5">
+          <rect class="key-shadow" x="388.167" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="415.583" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="384.167" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="388.167" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="384.167" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="391.167" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="384.167" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="384.167" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="385.167" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="415.583" y="123" text-anchor="middle" dominant-baseline="central">F6</text>
+          <text class="key-legend key-legend-lit" x="415.583" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F6</text>
+        </g>
+        <g class="key" data-index="6">
+          <rect class="key-shadow" x="457" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="484.417" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="453" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="457" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="453" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="460" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="453" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="453" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="454" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="484.417" y="123" text-anchor="middle" dominant-baseline="central">F7</text>
+          <text class="key-legend key-legend-lit" x="484.417" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F7</text>
+        </g>
+        <g class="key" data-index="7">
+          <rect class="key-shadow" x="525.833" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="553.25" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="521.833" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="525.833" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="521.833" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="528.833" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="521.833" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="521.833" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="522.833" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="553.25" y="123" text-anchor="middle" dominant-baseline="central">F8</text>
+          <text class="key-legend key-legend-lit" x="553.25" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F8</text>
+        </g>
+        <g class="key" data-index="8">
+          <rect class="key-shadow" x="602.667" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="630.083" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="598.667" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="602.667" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="598.667" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="605.667" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="598.667" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="598.667" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="599.667" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="630.083" y="123" text-anchor="middle" dominant-baseline="central">F9</text>
+          <text class="key-legend key-legend-lit" x="630.083" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F9</text>
+        </g>
+        <g class="key" data-index="9">
+          <rect class="key-shadow" x="671.5" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="698.917" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="667.5" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="671.5" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="667.5" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="674.5" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="667.5" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="667.5" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="668.5" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="698.917" y="123" text-anchor="middle" dominant-baseline="central">F10</text>
+          <text class="key-legend key-legend-lit" x="698.917" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F10</text>
+        </g>
+        <g class="key" data-index="10">
+          <rect class="key-shadow" x="740.333" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="767.75" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="736.333" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="740.333" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="736.333" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="743.333" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="736.333" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="736.333" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="737.333" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="767.75" y="123" text-anchor="middle" dominant-baseline="central">F11</text>
+          <text class="key-legend key-legend-lit" x="767.75" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F11</text>
+        </g>
+        <g class="key" data-index="11">
+          <rect class="key-shadow" x="809.167" y="96" width="54.833" height="74" rx="12" fill="#000000" opacity="0.52" filter="url(#keyShadow)"/>
+          <ellipse class="key-aura" cx="836.583" cy="133" rx="60" ry="52" fill="url(#auraGrad)" opacity="0"/>
+          <rect class="key-edge-glow" x="805.167" y="82" width="62.833" height="82" rx="11" fill="none" stroke="#fff6e6" stroke-width="4" opacity="0" filter="url(#edgeBlur)"/>
+          <rect class="key-leak" x="809.167" y="170" width="54.833" height="10" rx="5" fill="#fff2d9" opacity="0" filter="url(#leakBlur)"/>
+          <rect class="key-side" x="805.167" y="82" width="62.833" height="90" rx="11" fill="url(#sideGrad)"/>
+          <rect class="key-lip" x="812.167" y="170.6" width="48.833" height="3.2" rx="1.6" fill="#fffdf7" opacity="0" filter="url(#microBlur)"/>
+          <rect class="key-top" x="805.167" y="82" width="62.833" height="82" rx="11" fill="url(#topGrad)" stroke="#08090b" stroke-opacity="0.6" stroke-width="1"/>
+          <rect class="key-wash" x="805.167" y="82" width="62.833" height="82" rx="11" fill="url(#washGrad)" opacity="0"/>
+          <rect class="key-rim" x="806.167" y="83" width="60.833" height="80" rx="10" fill="none" stroke="#fff9ee" stroke-width="1.15" opacity="0"/>
+          <text class="key-legend key-legend-base" x="836.583" y="123" text-anchor="middle" dominant-baseline="central">F12</text>
+          <text class="key-legend key-legend-lit" x="836.583" y="123" text-anchor="middle" dominant-baseline="central" filter="url(#legendGlow)" opacity="0">F12</text>
+        </g>
+          </g>
+        </svg>
+      </figure>
+      <div class="stage-foot">
+        <span>白光 LED · 亮度只改强弱，不加任何颜色</span>
+        <span>F1–F4 / F5–F8 / F9–F12 · 三组轻间距</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tuner" aria-labelledby="tunerTitle">
+    <div class="tuner-head">
+      <div>
+        <p class="eyebrow">CALIBRATION</p>
+        <h2 id="tunerTitle">这排光，听你的。</h2>
+        <p class="tuner-lede">拖动即时生效。整体速度是总闸，所有节拍按同一比例缩放；亮度只调白光强弱，计划待审和呼吸谷值按比例跟随。</p>
+      </div>
+      <div class="tuner-actions">
+        <button class="action-btn" id="pauseBtn" type="button" title="暂停动画">
+          <svg class="action-icon icon-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.4" width="2.8" height="9.2" rx="1" fill="currentColor"/><rect x="7.2" y="1.4" width="2.8" height="9.2" rx="1" fill="currentColor"/></svg>
+          <svg class="action-icon icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.1 1.5 10.1 6 3.1 10.5Z" fill="currentColor"/></svg>
+          <span id="pauseText">暂停</span>
+        </button>
+        <button class="action-btn" id="resetBtn" type="button" title="恢复所有默认参数，并回到“进行中”">
+          <svg class="action-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.1A4.3 4.3 0 1 1 2.1 7.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 1.4V4.3H4.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>恢复默认</span>
+        </button>
+      </div>
+    </div>
+    <div class="curve-picker">
+      <div class="group-head">
+        <h3 id="curvePickerTitle">亮起曲线</h3>
+        <span class="group-en" aria-hidden="true">LIGHT-UP</span>
+        <span class="group-line" aria-hidden="true"></span>
+        <p>只影响“进行中”：初始 F1→F4 逐颗亮起与滑行中的进出灯都用当前曲线。</p>
+      </div>
+      <div class="curve-options" role="group" aria-labelledby="curvePickerTitle">
+        <button class="curve-btn" type="button" data-curve="0" aria-pressed="false"><span class="curve-no" aria-hidden="true">1</span><span class="curve-name">平滑到位</span></button>
+        <button class="curve-btn" type="button" data-curve="1" aria-pressed="true"><span class="curve-no" aria-hidden="true">2</span><span class="curve-name">吸气峰值</span></button>
+        <button class="curve-btn" type="button" data-curve="2" aria-pressed="false"><span class="curve-no" aria-hidden="true">3</span><span class="curve-name">持续呼吸</span></button>
+      </div>
+      <p class="curve-hint" id="curveHint">亮起时先冲到约 1.2 倍目标亮度（如 80% → 约 96% → 80%，边缘同理），再柔和回落到稳定目标；始终不超过基础峰值。</p>
+    </div>
+    <div class="curve-picker endpoint-picker">
+      <div class="group-head">
+        <h3 id="endpointPickerTitle">端点灯数</h3>
+        <span class="group-en" aria-hidden="true">END-POINT</span>
+        <span class="group-line" aria-hidden="true"></span>
+        <p>只影响“进行中”：灯组滑到端点后继续向外滑，直到剩 3 颗（左 F1–F3 / 右 F10–F12）、2 颗（左 F1–F2 / 右 F11–F12）、1 颗（左 F1 / 右 F12）或 0 颗（整组滑出，端点短暂全灭）再折返；尾灯自然为 30%×基础峰值。</p>
+      </div>
+      <div class="curve-options endpoint-options" role="group" aria-labelledby="endpointPickerTitle">
+        <button class="endpoint-btn" type="button" data-endpoint="0" aria-pressed="true">0 颗</button>
+        <button class="endpoint-btn" type="button" data-endpoint="1" aria-pressed="false">1 颗</button>
+        <button class="endpoint-btn" type="button" data-endpoint="2" aria-pressed="false">2 颗</button>
+        <button class="endpoint-btn" type="button" data-endpoint="3" aria-pressed="false">3 颗</button>
+      </div>
+      <p class="curve-hint" id="endpointHint">当前 0 颗：灯组完全滑出边界（右到 x=12 / 左到 x=-4），端点短暂全灭后从同一侧按尾灯先回来的顺序滑回。</p>
+    </div>
+        <div class="tuner-group">
+          <div class="group-head">
+            <span class="group-no" aria-hidden="true">A</span>
+            <h3>节奏</h3>
+            <span class="group-en" aria-hidden="true">TIMING</span>
+            <span class="group-line" aria-hidden="true"></span>
+            <p>这里的毫秒数、单程时长和周期是 1.00× 时的基准值；整体速度是总闸，会统一缩放所有节拍与亮起曲线。</p>
+          </div>
+          <div class="controls-grid">
+            <label class="control" for="in-speed">
+              <span class="control-top">
+                <span class="control-label">整体速度</span>
+                <output class="control-value" id="out-speed" for="in-speed">0.90×</output>
+              </span>
+              <input class="range" id="in-speed" type="range" min="0.5" max="2" step="0.05" value="0.9" data-param="speed" style="--fill: 26.67%" aria-valuetext="0.90 倍">
+            </label>
+            <label class="control" for="in-legDur">
+              <span class="control-top">
+                <span class="control-label">进行中 · 单程时长</span>
+                <output class="control-value" id="out-legDur" for="in-legDur">2.40 s</output>
+              </span>
+              <input class="range" id="in-legDur" type="range" min="1.2" max="4" step="0.1" value="2.4" data-param="legDur" style="--fill: 42.86%" aria-valuetext="2.40 秒">
+            </label>
+            <label class="control" for="in-breathPeriod">
+              <span class="control-top">
+                <span class="control-label">等待审批 · 呼吸周期</span>
+                <output class="control-value" id="out-breathPeriod" for="in-breathPeriod">2.40 s</output>
+              </span>
+              <input class="range" id="in-breathPeriod" type="range" min="1.2" max="4" step="0.1" value="2.4" data-param="breathPeriod" style="--fill: 42.86%" aria-valuetext="2.40 秒">
+            </label>
+            <label class="control" for="in-answerFreq">
+              <span class="control-top">
+                <span class="control-label">等待回答 · 频率倍数</span>
+                <output class="control-value" id="out-answerFreq" for="in-answerFreq">2.0×</output>
+              </span>
+              <input class="range" id="in-answerFreq" type="range" min="1" max="3" step="0.1" value="2" data-param="answerFreq" style="--fill: 50.00%" aria-valuetext="2.0 倍">
+            </label>
+            <label class="control" for="in-errorPhase">
+              <span class="control-top">
+                <span class="control-label">运行出错 · 每步时长</span>
+                <output class="control-value" id="out-errorPhase" for="in-errorPhase">220 ms</output>
+              </span>
+              <input class="range" id="in-errorPhase" type="range" min="100" max="600" step="10" value="220" data-param="errorPhase" style="--fill: 24.00%" aria-valuetext="220 毫秒">
+            </label>
+          </div>
+        </div>
+        <div class="tuner-group">
+          <div class="group-head">
+            <span class="group-no" aria-hidden="true">B</span>
+            <h3>亮度</h3>
+            <span class="group-en" aria-hidden="true">LIGHT</span>
+            <span class="group-line" aria-hidden="true"></span>
+            <p>基础峰值是顶格亮度；计划待审按比例取峰值，呼吸谷值保证最低处不会全黑。</p>
+          </div>
+          <div class="controls-grid">
+            <label class="control" for="in-basePeak">
+              <span class="control-top">
+                <span class="control-label">基础峰值亮度</span>
+                <output class="control-value" id="out-basePeak" for="in-basePeak">100%</output>
+              </span>
+              <input class="range" id="in-basePeak" type="range" min="25" max="100" step="1" value="100" data-param="basePeak" style="--fill: 100.00%" aria-valuetext="100%">
+            </label>
+            <label class="control" for="in-planPeak">
+              <span class="control-top">
+                <span class="control-label">计划待审 · 峰值比例</span>
+                <output class="control-value" id="out-planPeak" for="in-planPeak">48%</output>
+              </span>
+              <input class="range" id="in-planPeak" type="range" min="20" max="80" step="1" value="48" data-param="planPeak" style="--fill: 46.67%" aria-valuetext="48%">
+            </label>
+            <label class="control" for="in-valley">
+              <span class="control-top">
+                <span class="control-label">呼吸谷值比例</span>
+                <output class="control-value" id="out-valley" for="in-valley">15%</output>
+              </span>
+              <input class="range" id="in-valley" type="range" min="5" max="40" step="1" value="15" data-param="valley" style="--fill: 28.57%" aria-valuetext="15%">
+            </label>
+          </div>
+        </div>
+  </section>
+
+  <footer class="footer">
+    <span>联想 MK9 · F1–F12 状态灯动画预览</span>
+    <span>只演示灯光逻辑 · 不涉及固件、HID 或键盘写入</span>
+  </footer>
+</main>
+<script>
+
+(function () {
+  'use strict';
+
+  var DEFAULTS = {
+    speed: 0.9,
+    legDur: 2.4,
+    breathPeriod: 2.4,
+    answerFreq: 2,
+    errorPhase: 220,
+    basePeak: 100,
+    planPeak: 48,
+    valley: 15
+  };
+  var PARAM_KEYS = ['speed', 'legDur', 'breathPeriod', 'answerFreq', 'errorPhase', 'basePeak', 'planPeak', 'valley'];
+  var params = {};
+  PARAM_KEYS.forEach(function (key) { params[key] = DEFAULTS[key]; });
+
+  var RUNNING = 1;
+  // 进行中四格窗口从左到右的亮度权重（相对基础峰值）。
+  var RUNNING_WEIGHTS = [0.30, 0.80, 0.80, 0.30];
+  // 固定 F5–F8 状态（等待审批/计划待审/等待回答/未读完成/运行出错）的权重：F5/F8=50%、F6/F7=80%。
+  // 注意：进行中四格窗口仍用 RUNNING_WEIGHTS 的 30/80/80/30，不受此权重影响。
+  var F5_F8_WEIGHTS = [0.50, 0.80, 0.80, 0.50];
+  var CURVES = [
+    {
+      name: '平滑到位',
+      hint: '每颗灯从 0 沿平滑缓动升到目标亮度后稳定在目标，不越过；进入、离开与权重变化也都平滑过渡。'
+    },
+    {
+      name: '吸气峰值',
+      hint: '亮起时先冲到约 1.2 倍目标亮度（如 80% → 约 96% → 80%，边缘同理），再柔和回落到稳定目标；始终不超过基础峰值。'
+    },
+    {
+      name: '持续呼吸',
+      hint: '整组灯在填充与滑行中持续轻微呼吸，亮度沿平滑周期曲线上下起伏，始终有波峰与波谷。'
+    }
+  ];
+  var DEFAULT_CURVE = 1;
+  var DEFAULT_ENDPOINT = 0;
+  var ENDPOINT_HINTS = {
+    0: '当前 0 颗：灯组完全滑出边界（右到 x=12 / 左到 x=-4），端点短暂全灭后从同一侧按尾灯先回来的顺序滑回。',
+    1: '当前 1 颗：灯组滑到右端只剩 F12，滑到左端只剩 F1（都仅尾灯 30%×基础峰值）时折返。',
+    2: '当前 2 颗：灯组滑到右端会继续滑出边界，直到剩 F11–F12；滑到左端直到剩 F1–F2 再折返。尾灯自然为 30%×基础峰值，其余为 80%×基础峰值。',
+    3: '当前 3 颗：灯组滑到右端会继续滑出边界，直到剩 F10–F12；滑到左端直到剩 F1–F3 再折返。尾灯自然为 30%×基础峰值，其余为 80%×基础峰值。'
+  };
+  // 进行中亮起曲线的时间常数（基准毫秒；整体速度经 animTime 统一缩放）。
+  var RUN_ATTACK_MS = 240;      // 模式 1 / 3：从 0 平滑升到目标
+  var RUN_INHALE_MS = 300;      // 模式 2：0 → 1.2×目标峰值 → 回落到 1×目标
+  var RUN_INHALE_PEAK_AT = 135; // 吸气峰值出现时间
+  var RUN_INHALE_AMP = 1.20;    // 吸气峰值系数（80% → 约 96%）
+  var RUN_BREATH_MS = 1600;     // 模式 3：整组呼吸周期
+  var RUN_BREATH_MIN = 0.72;    // 模式 3：呼吸谷值系数（峰值 1.0）
+  // 初始填充：固定基准间隔（毫秒，随整体速度缩放）；独立、短促、交叠渐亮，不套用单程 Easy Ease。
+  var RUN_FILL_STEP_MS = 180;
+  var RUN_FILL_MS = RUN_FILL_STEP_MS * 4;
+  // 状态切换前置过渡（仅非进行中目标；切到进行中直接进入）：旧状态画面平滑渐亮到 F1–F12 全亮（约 1 秒，按当前基础峰值），再平滑渐暗到全灭（约 1 秒），然后才进入目标状态；全部固定真实时长，不随整体速度缩放。
+  var TRANS_FULL_MS = 1000;
+  // 全亮之后到全灭的渐暗阶段：独立固定真实约 1 秒（所有非进行中目标都走此阶段），不随整体速度缩放。
+  var TRANS_IDLE_FADE_MS = 1000;
+  // 未读完成进入渐亮：从 0 平滑升到 F5/F8=50%、F6/F7=80%×basePeak 后常亮；使用状态自身 animTime（随整体速度缩放、暂停冻结），基准时长约 1 秒。
+  var UNREAD_FADE_IN_MS = 1000;
+  // 多会话汇总优先级（高→低）：只作为规则记录；本预览仍为手动单状态切换，不叠加多会话。
+  var STATE_PRIORITY = ['等待回答', '等待审批', '计划待审', '运行出错', '未读完成', '进行中', '空闲'];
+  // 等待审批/计划待审/等待回答/未读完成/运行出错只映射到 F5–F8（0-based key 索引 4..7）。
+  var F5_F8_KEYS = [4, 5, 6, 7];
+  var STATES = [
+    {
+      id: 'idle', name: '空闲', index: '01',
+      desc: function () { return 'F1–F12 全部熄灭，整排回到安静的黑。'; }
+    },
+    {
+      id: 'running', name: '进行中', index: '02',
+      desc: function () {
+        var remainByCount = [
+          '0 颗（整组滑出 F1–F12，端点短暂全灭后折返）',
+          '1 颗（左 F1 / 右 F12，仅尾灯 30%×基础峰值）',
+          '2 颗（左 F1–F2 / 右 F11–F12）',
+          '3 颗（左 F1–F3 / 右 F10–F12）'
+        ];
+        return '进入后 F1→F4 以约 180 ms/颗 的短间隔交叠渐亮（每颗按当前亮起曲线从 0 起亮），随后四格窗口仍按 Easy Ease 往返，并会继续滑出 F1–F12 边界，直到剩 ' + remainByCount[endpointCount] + ' 再折返。中段亮度从左到右为 30% / 80% / 80% / 30%×基础峰值；滑出后尾灯自然为 30% 低亮，其余为 80% 峰值。当前亮起曲线：' + (curveMode + 1) + ' · ' + CURVES[curveMode].name + '。';
+      }
+    },
+    {
+      id: 'approval', name: '等待审批', index: '03',
+      desc: function () { return '仅 F5–F8 同步呼吸：F5/F8 权重 50%、F6/F7 权重 80%，统一乘基础峰值与原呼吸曲线，其余键全灭。'; }
+    },
+    {
+      id: 'plan', name: '计划待审', index: '04',
+      desc: function () { return '仅 F5–F8 与等待审批同周期同步呼吸：F5/F8 权重 50%、F6/F7 权重 80%，再乘基础峰值与计划峰值比例 ' + Math.round(params.planPeak) + '%。'; }
+    },
+    {
+      id: 'answer', name: '等待回答', index: '05',
+      desc: function () { return '仅 F5–F8 同步呼吸：F5/F8 权重 50%、F6/F7 权重 80%，峰值与等待审批一致，呼吸频率约为其 ' + params.answerFreq.toFixed(1) + ' 倍。'; }
+    },
+    {
+      id: 'unread', name: '未读完成', index: '06',
+      desc: function () { return '仅 F5–F8 常亮：F5/F8 取 50%、F6/F7 取 80%×基础峰值，不呼吸也不闪烁；进入时四颗从全灭同步平滑渐亮约 1 秒（随整体速度缩放），到顶后保持常亮。'; },
+      note: '任意一个会话未读完成就点亮 F5–F8，即使其它会话仍在运行。'
+    },
+    {
+      id: 'error', name: '运行出错', index: '07',
+      desc: function () { return '仅 F5/F7 与 F6/F8 两相直接交替：F5/F8 = 50%、F6/F7 = 80%×基础峰值，中间不插入全灭间隙。'; }
+    }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+
+  var stateIndex = RUNNING;
+  var animTime = 0;
+  var paused = false;
+  var curveMode = DEFAULT_CURVE;
+  var endpointCount = DEFAULT_ENDPOINT;
+  var lastFrame = null;
+  var transition = null;
+
+  var stateButtons = Array.prototype.slice.call(document.querySelectorAll('.state-btn'));
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('.range'));
+  var keyEls = Array.prototype.slice.call(document.querySelectorAll('#keys .key')).map(function (group) {
+    return {
+      aura: group.querySelector('.key-aura'),
+      edge: group.querySelector('.key-edge-glow'),
+      leak: group.querySelector('.key-leak'),
+      lip: group.querySelector('.key-lip'),
+      wash: group.querySelector('.key-wash'),
+      rim: group.querySelector('.key-rim'),
+      legend: group.querySelector('.key-legend-lit'),
+      last: -1
+    };
+  });
+  var curveButtons = Array.prototype.slice.call(document.querySelectorAll('.curve-btn'));
+  var endpointButtons = Array.prototype.slice.call(document.querySelectorAll('.endpoint-btn'));
+  var runActiveSince = new Array(keyEls.length).fill(null);
+  var lastVisibleLevels = new Array(keyEls.length).fill(0);
+  var teleGroup = $('teleGroup');
+  var teleBeatLabel = $('teleBeatLabel');
+  var teleBeat = $('teleBeat');
+  var telePeak = $('telePeak');
+
+  function formatOutput(key, value) {
+    if (key === 'speed') return value.toFixed(2) + '×';
+    if (key === 'errorPhase') return Math.round(value) + ' ms';
+    if (key === 'breathPeriod' || key === 'legDur') return value.toFixed(2) + ' s';
+    if (key === 'answerFreq') return value.toFixed(1) + '×';
+    return Math.round(value) + '%';
+  }
+
+  function formatAria(key, value) {
+    if (key === 'speed') return value.toFixed(2) + ' 倍';
+    if (key === 'errorPhase') return Math.round(value) + ' 毫秒';
+    if (key === 'breathPeriod' || key === 'legDur') return value.toFixed(2) + ' 秒';
+    if (key === 'answerFreq') return value.toFixed(1) + ' 倍';
+    return Math.round(value) + '%';
+  }
+
+  function paintInput(input) {
+    var key = input.getAttribute('data-param');
+    var value = params[key];
+    var min = parseFloat(input.min);
+    var max = parseFloat(input.max);
+    var pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    var out = $('out-' + key);
+    if (out) out.textContent = formatOutput(key, value);
+    input.style.setProperty('--fill', pct.toFixed(2) + '%');
+    input.setAttribute('aria-valuetext', formatAria(key, value));
+  }
+
+  function fmtMs(ms) { return Math.round(ms) + ' ms'; }
+  function fmtSec(seconds) { return seconds.toFixed(2) + ' s'; }
+  function fmtPct(fraction) { return Math.round(fraction * 100) + '%'; }
+  function setText(node, text) {
+    if (node.textContent !== text) node.textContent = text;
+  }
+
+  function updateStateMeta() {
+    var def = STATES[stateIndex];
+    $('stateIndex').textContent = def.index;
+    $('stateName').textContent = def.name;
+    $('stateDesc').textContent = def.desc();
+    var note = $('stateNote');
+    if (def.note) {
+      note.textContent = def.note;
+      note.hidden = false;
+    } else {
+      note.textContent = '';
+      note.hidden = true;
+    }
+    stateButtons.forEach(function (btn, i) {
+      btn.setAttribute('aria-pressed', i === stateIndex ? 'true' : 'false');
+    });
+    var kbDesc = $('kbDesc');
+    if (kbDesc) kbDesc.textContent = 'F1–F12 十二颗键帽排成一行；当前状态：' + def.name + '。' + def.desc();
+  }
+
+  function updatePauseUI() {
+    var btn = $('pauseBtn');
+    btn.classList.toggle('is-paused', paused);
+    $('pauseText').textContent = paused ? '继续' : '暂停';
+    btn.title = paused ? '继续播放动画' : '暂停动画';
+    btn.setAttribute('aria-label', paused ? '继续播放动画' : '暂停动画');
+    $('pauseChip').hidden = !paused;
+  }
+
+  function updateCurveUI() {
+    curveButtons.forEach(function (btn, i) {
+      btn.setAttribute('aria-pressed', i === curveMode ? 'true' : 'false');
+    });
+    var hint = $('curveHint');
+    if (hint) hint.textContent = CURVES[curveMode].hint;
+  }
+
+  function selectCurve(next) {
+    if (next < 0 || next >= CURVES.length || next === curveMode) return;
+    curveMode = next;
+    updateCurveUI();
+    if (stateIndex === RUNNING) {
+      // 从头重播“进行中”，三种亮起曲线可立即切换对比。
+      restartStateAnimation();
+    } else {
+      updateStateMeta();
+      renderNow();
+    }
+  }
+
+  function updateEndpointUI() {
+    endpointButtons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-endpoint')) === endpointCount ? 'true' : 'false');
+    });
+    var hint = $('endpointHint');
+    if (hint) hint.textContent = ENDPOINT_HINTS[endpointCount];
+  }
+
+  function selectEndpoint(next) {
+    next = Number(next);
+    if (next !== 0 && next !== 1 && next !== 2 && next !== 3) return;
+    if (next === endpointCount) return;
+    endpointCount = next;
+    updateEndpointUI();
+    if (stateIndex === RUNNING) {
+      // 从头重播“进行中”，方便直接对比各端点灯数。
+      restartStateAnimation();
+    } else {
+      updateStateMeta();
+      renderNow();
+    }
+  }
+
+  function smoothEase(p) {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    return p * p * (3 - 2 * p);
+  }
+
+  function inhaleFactor(age) {
+    if (age <= 0) return 0;
+    if (age >= RUN_INHALE_MS) return 1;
+    if (age < RUN_INHALE_PEAK_AT) return RUN_INHALE_AMP * smoothEase(age / RUN_INHALE_PEAK_AT);
+    var q = (age - RUN_INHALE_PEAK_AT) / (RUN_INHALE_MS - RUN_INHALE_PEAK_AT);
+    return 1 + (RUN_INHALE_AMP - 1) * (1 - smoothEase(q));
+  }
+
+  function breathFactor(t) {
+    return RUN_BREATH_MIN + (1 - RUN_BREATH_MIN) * (0.5 + 0.5 * Math.cos((2 * Math.PI * t) / RUN_BREATH_MS));
+  }
+
+  function clearRunningTracks() {
+    for (var i = 0; i < runActiveSince.length; i++) runActiveSince[i] = null;
+  }
+
+  function applyLevels(levels) {
+    for (var i = 0; i < keyEls.length; i++) {
+      var lit = levels[i];
+      if (lit < 0) lit = 0;
+      if (lit > 1) lit = 1;
+      var c = keyEls[i];
+      if (Math.abs(lit - c.last) < 0.0015) continue;
+      c.last = lit;
+      var auraScale = 0.84 + 0.16 * lit;
+      c.aura.setAttribute('opacity', (Math.pow(lit, 0.85) * 0.92).toFixed(3));
+      c.aura.setAttribute('rx', (60 * auraScale).toFixed(2));
+      c.aura.setAttribute('ry', (52 * auraScale).toFixed(2));
+      c.edge.setAttribute('opacity', (lit * 0.9).toFixed(3));
+      c.edge.setAttribute('stroke-width', (3.4 + 2.2 * lit).toFixed(2));
+      c.leak.setAttribute('opacity', (lit * 0.92).toFixed(3));
+      c.lip.setAttribute('opacity', lit.toFixed(3));
+      c.wash.setAttribute('opacity', (lit * 0.8).toFixed(3));
+      c.rim.setAttribute('opacity', (lit * 0.62).toFixed(3));
+      c.legend.setAttribute('opacity', Math.pow(lit, 0.82).toFixed(3));
+    }
+  }
+
+  function renderNow() {
+    var t = animTime;
+    var count = keyEls.length;
+    var levels = new Array(count).fill(0);
+    var base = params.basePeak / 100;
+    var speed = params.speed;
+    var group = '';
+    var beat = '';
+    var beatLabel = '节拍';
+    var peak = 0;
+    var k;
+    var wave;
+    var level;
+
+    // 过渡覆盖（所有非进行中目标都走“全亮→全灭”前置过渡；切到进行中直接进入，不走这里）：
+    // 1) 全亮渐亮：旧状态动画冻结，12 颗键从各自快照亮度平滑升到当前基础峰值（不是 30/80 权重）；期间新状态动画保持 t=0。
+    // 2) 全灭渐暗：全亮→0（固定独立时长）；渐暗到全灭后才清空 transition，再让目标状态从 t=0 开始（目标空闲则保持全灭）。
+    if (transition) {
+      if (transition.elapsed < TRANS_FULL_MS) {
+        var fullT = smoothEase(transition.elapsed / TRANS_FULL_MS);
+        for (k = 0; k < count; k++) {
+          levels[k] = transition.snapshot[k] + (base - transition.snapshot[k]) * fullT;
+        }
+        lastVisibleLevels = levels.slice();
+        applyLevels(levels);
+        setText(teleGroup, 'F1–F12');
+        setText(teleBeatLabel, '全亮过渡');
+        setText(teleBeat, fmtMs(TRANS_FULL_MS));
+        setText(telePeak, fmtPct(base));
+        return;
+      }
+      var fadeElapsed = transition.elapsed - TRANS_FULL_MS;
+      if (fadeElapsed < TRANS_IDLE_FADE_MS) {
+        var fadeT = 1 - smoothEase(fadeElapsed / TRANS_IDLE_FADE_MS);
+        for (k = 0; k < count; k++) levels[k] = base * fadeT;
+        lastVisibleLevels = levels.slice();
+        applyLevels(levels);
+        setText(teleGroup, 'F1–F12');
+        setText(teleBeatLabel, '渐暗过渡');
+        setText(teleBeat, fmtMs(TRANS_IDLE_FADE_MS));
+        setText(telePeak, fmtPct(base * fadeT));
+        return;
+      }
+      transition = null;
+      animTime = 0;
+      t = 0;
+    }
+
+    switch (stateIndex) {
+      case 0:
+        group = '无';
+        beat = '静默';
+        peak = 0;
+        break;
+
+      case 1: {
+        var legMs = params.legDur * 1000;
+        var activeW = new Array(count).fill(0);
+        var i;
+        if (t < RUN_FILL_MS) {
+          // 初始填充：固定基准间隔逐颗开始亮起，独立于单程 Easy Ease / legDur；每颗按当前亮起曲线从 0 起亮并自然交叠。
+          var fillN = Math.min(4, 1 + Math.floor(t / RUN_FILL_STEP_MS));
+          for (i = 0; i < count; i++) {
+            if (i < fillN) {
+              activeW[i] = RUNNING_WEIGHTS[i];
+              if (runActiveSince[i] === null) runActiveSince[i] = i * RUN_FILL_STEP_MS;
+            } else if (runActiveSince[i] !== null) {
+              runActiveSince[i] = null;
+            }
+          }
+          group = fillN === 1 ? 'F1' : 'F1–F' + fillN;
+          beat = fmtMs(RUN_FILL_STEP_MS / speed) + '/颗';
+          beatLabel = '填充 · 模式 ' + (curveMode + 1);
+        } else {
+          var legU = (t - RUN_FILL_MS) / legMs;
+          var legIndex = Math.floor(legU);
+          var legProg = legU - legIndex;
+          // Easy Ease：单程进度 (1 - cos(πu)) / 2，端点速度为 0，中段最快。
+          var ease = (1 - Math.cos(Math.PI * legProg)) / 2;
+          // 端点灯数 N=0..3 决定向外滑出的格数 o=4-N：右极值 8+o=12-N，左极值 -o=N-4。
+          // 第一程从 0 滑到右极值；之后每程在右极值与左极值之间往返，都套同一条 Ease 与 legDur。
+          var overhang = 4 - endpointCount;
+          var rightMax = 8 + overhang;
+          var legSpan = 8 + 2 * overhang;
+          var x;
+          if (legIndex === 0) x = rightMax * ease;
+          else if (legIndex % 2 === 1) x = rightMax - legSpan * ease;
+          else x = -overhang + legSpan * ease;
+          // 连续位置插值：相邻两个整数窗口的 30/80/80/30 线性交叉；只写入 0..11 的有效键位，越界槽位直接熄灭。
+          var k0 = Math.floor(x);
+          var frac = x - k0;
+          for (i = 0; i < 4; i++) {
+            var idxA = k0 + i;
+            var idxB = k0 + 1 + i;
+            if (idxA >= 0 && idxA < count) activeW[idxA] += (1 - frac) * RUNNING_WEIGHTS[i];
+            if (idxB >= 0 && idxB < count) activeW[idxB] += frac * RUNNING_WEIGHTS[i];
+          }
+          // 每颗灯只在自己的目标亮度从 0 变正时记录“亮起时刻”，供亮起曲线计算 age。
+          for (i = 0; i < count; i++) {
+            if (activeW[i] > 1e-7) {
+              if (runActiveSince[i] === null) runActiveSince[i] = t;
+            } else if (runActiveSince[i] !== null) {
+              runActiveSince[i] = null;
+            }
+          }
+          // 遥测“亮起”显示当前实际有亮度的可见键位范围；只剩 1 颗时显示单键，全部滑出时显示“无”。
+          var firstLit = -1;
+          var lastLit = -1;
+          for (i = 0; i < count; i++) {
+            if (activeW[i] > 1e-3) {
+              if (firstLit < 0) firstLit = i;
+              lastLit = i;
+            }
+          }
+          if (firstLit < 0) group = '无';
+          else if (firstLit === lastLit) group = 'F' + (firstLit + 1);
+          else group = 'F' + (firstLit + 1) + '–F' + (lastLit + 1);
+          beat = fmtSec(legMs / 1000 / speed);
+          beatLabel = '单程 · 模式 ' + (curveMode + 1);
+        }
+        for (i = 0; i < count; i++) {
+          var age = runActiveSince[i] === null ? 0 : t - runActiveSince[i];
+          var lightF = 0;
+          if (age > 0) lightF = curveMode === 1 ? inhaleFactor(age) : smoothEase(age / RUN_ATTACK_MS);
+          var lvl = base * activeW[i] * lightF;
+          if (curveMode === 2) lvl *= breathFactor(t);
+          if (lvl < 0) lvl = 0;
+          if (lvl > 1) lvl = 1;
+          levels[i] = lvl;
+        }
+        peak = base * RUNNING_WEIGHTS[1];
+        break;
+      }
+
+      case 2: {
+        // breathPeriod is stored in seconds; animTime is in milliseconds.
+        var breathMs = params.breathPeriod * 1000;
+        wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / breathMs);
+        level = base * (params.valley / 100 + (1 - params.valley / 100) * wave);
+        for (k = 0; k < F5_F8_KEYS.length; k++) levels[F5_F8_KEYS[k]] = level * F5_F8_WEIGHTS[k];
+        group = 'F5–F8';
+        beat = fmtSec(params.breathPeriod / speed);
+        peak = base * RUNNING_WEIGHTS[1];
+        break;
+      }
+
+      case 3: {
+        var planLevel = base * params.planPeak / 100;
+        var planBreathMs = params.breathPeriod * 1000;
+        wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / planBreathMs);
+        level = planLevel * (params.valley / 100 + (1 - params.valley / 100) * wave);
+        for (k = 0; k < F5_F8_KEYS.length; k++) levels[F5_F8_KEYS[k]] = level * F5_F8_WEIGHTS[k];
+        group = 'F5–F8';
+        beat = fmtSec(params.breathPeriod / speed);
+        peak = planLevel * RUNNING_WEIGHTS[1];
+        break;
+      }
+
+      case 4: {
+        var answerCycle = params.breathPeriod / params.answerFreq;
+        var answerCycleMs = answerCycle * 1000;
+        wave = 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / answerCycleMs);
+        level = base * (params.valley / 100 + (1 - params.valley / 100) * wave);
+        for (k = 0; k < F5_F8_KEYS.length; k++) levels[F5_F8_KEYS[k]] = level * F5_F8_WEIGHTS[k];
+        group = 'F5–F8';
+        beat = fmtSec(answerCycle / speed);
+        peak = base * RUNNING_WEIGHTS[1];
+        break;
+      }
+
+      case 5: {
+        // 未读完成：从全灭同步渐亮到 F5/F8=50%、F6/F7=80%×基础峰值，约 1 秒（状态 animTime，随整体速度缩放/暂停冻结），到顶后保持常亮。
+        var unreadRising = t < UNREAD_FADE_IN_MS;
+        var unreadRise = unreadRising ? smoothEase(t / UNREAD_FADE_IN_MS) : 1;
+        for (k = 0; k < F5_F8_KEYS.length; k++) levels[F5_F8_KEYS[k]] = base * F5_F8_WEIGHTS[k] * unreadRise;
+        if (unreadRising) {
+          group = 'F5–F8';
+          beatLabel = '渐亮';
+          beat = fmtSec(UNREAD_FADE_IN_MS / 1000 / speed);
+        } else {
+          group = 'F5–F8 常亮';
+          beat = '常亮';
+        }
+        peak = base * F5_F8_WEIGHTS[1];
+        break;
+      }
+
+      default: {
+        var phase = Math.floor(t / params.errorPhase);
+        var phaseA = phase % 2 === 0;
+        var errKeys = phaseA ? [4, 6] : [5, 7];
+        for (k = 0; k < errKeys.length; k++) levels[errKeys[k]] = base * F5_F8_WEIGHTS[errKeys[k] - 4];
+        group = phaseA ? 'F5/F7' : 'F6/F8';
+        beat = fmtMs(params.errorPhase / speed) + '/相';
+        peak = base * RUNNING_WEIGHTS[1];
+        break;
+      }
+    }
+
+    lastVisibleLevels = levels.slice();
+
+    applyLevels(levels);
+    setText(teleGroup, group);
+    setText(teleBeatLabel, beatLabel);
+    setText(teleBeat, beat);
+    setText(telePeak, fmtPct(peak));
+  }
+
+  function restartStateAnimation() {
+    animTime = 0;
+    clearRunningTracks();
+    lastFrame = performance.now();
+    updateStateMeta();
+    renderNow();
+  }
+
+  function enterRunningDirect() {
+    // 切到进行中（含全亮/渐暗途中点击、或恢复默认从其它状态回来）：不走全亮/渐暗过渡，立即从 t=0 进入正常动画。
+    transition = null;
+    stateIndex = RUNNING;
+    restartStateAnimation();
+  }
+
+  function startStateTransition(next) {
+    // 仅用于非进行中目标：抓住当前 12 键可见亮度快照，从该画面渐亮到全亮；全亮到顶前旧状态动画冻结，新状态动画保持 t=0。
+    // 所有非进行中目标：全亮到顶后再渐暗到全灭，然后才从 t=0 进入目标状态；目标为空闲则保持全灭。
+    stateIndex = next;
+    animTime = 0;
+    clearRunningTracks();
+    transition = {
+      snapshot: lastVisibleLevels.slice(),
+      elapsed: 0
+    };
+    lastFrame = performance.now();
+    updateStateMeta();
+    renderNow();
+  }
+
+  function requestStateChange(next) {
+    if (next < 0 || next >= STATES.length) return;
+    if (next === RUNNING) {
+      // 进行中例外：从任意状态（含全亮渐亮/渐暗途中）切来都直接进入，不做全亮/渐暗过渡。
+      enterRunningDirect();
+      return;
+    }
+    if (next === stateIndex) {
+      // 同一非进行中状态按钮：不触发全亮过渡，按原行为重播；若正在全亮/渐暗过渡到该状态则不打断。
+      if (!transition) restartStateAnimation();
+      return;
+    }
+    // 切到等待审批/计划待审/等待回答/未读完成/运行出错/空闲：以最后一次选择为准，从当前可见画面重新渐亮到全亮，再渐暗到全灭，然后进入最后选中的状态。
+    startStateTransition(next);
+  }
+
+  function togglePause() {
+    paused = !paused;
+    lastFrame = performance.now();
+    updatePauseUI();
+    renderNow();
+  }
+
+  function resetAll() {
+    PARAM_KEYS.forEach(function (key) { params[key] = DEFAULTS[key]; });
+    inputs.forEach(function (input) {
+      input.value = String(params[input.getAttribute('data-param')]);
+      paintInput(input);
+    });
+    curveMode = DEFAULT_CURVE;
+    updateCurveUI();
+    endpointCount = DEFAULT_ENDPOINT;
+    updateEndpointUI();
+    paused = false;
+    updatePauseUI();
+    enterRunningDirect();
+  }
+
+  function frame(now) {
+    if (lastFrame === null) lastFrame = now;
+    var dt = now - lastFrame;
+    if (dt < 0) dt = 0;
+    lastFrame = now;
+    // animTime follows the full real elapsed time (scaled by overall speed); no accumulated drift after pause or tab switches.
+    if (!paused && dt > 0) {
+      if (transition) {
+        transition.elapsed += dt; // 全亮/渐暗过渡使用固定真实毫秒，不乘 speed；期间新状态动画保持在 t=0
+      } else {
+        animTime += dt * params.speed;
+      }
+    }
+    renderNow();
+    window.requestAnimationFrame(frame);
+  }
+
+  inputs.forEach(function (input) {
+    var key = input.getAttribute('data-param');
+    input.value = String(params[key]);
+    paintInput(input);
+    input.addEventListener('input', function () {
+      params[key] = Number(input.value);
+      paintInput(input);
+      updateStateMeta();
+      renderNow();
+    });
+  });
+
+  stateButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      requestStateChange(Number(btn.getAttribute('data-state')));
+    });
+  });
+
+  curveButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectCurve(Number(btn.getAttribute('data-curve')));
+    });
+  });
+
+  endpointButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectEndpoint(Number(btn.getAttribute('data-endpoint')));
+    });
+  });
+
+  $('pauseBtn').addEventListener('click', togglePause);
+  $('resetBtn').addEventListener('click', resetAll);
+
+  updatePauseUI();
+  updateCurveUI();
+  updateEndpointUI();
+  restartStateAnimation();
+  window.requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

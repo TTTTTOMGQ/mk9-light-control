@@ -1,0 +1,9 @@
+# MK9 status light: one Host + Client row. All values below are optional.
+- insert:
+    - id: mk9-status-light
+      name: '@local/mk9-status-light'
+      config:
+        # Send state 0 (idle) to the keyboard when the plugin is disabled or unloaded.
+        resetOnUnload: true
+        # How often the HID helper looks for the keyboard (milliseconds, 50..60000).
+        pollMs: 1000

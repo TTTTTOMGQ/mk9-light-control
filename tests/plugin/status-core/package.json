@@ -1,0 +1,15 @@
+{
+  "name": "@mk9/dsh-status-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure JS session-state aggregation core for the MK9 DSH status-light plugin",
+  "type": "module",
+  "main": "./status-core.js",
+  "exports": {
+    ".": "./status-core.js",
+    "./global": "./status-core.global.js"
+  },
+  "scripts": {
+    "test": "node test/status-core.test.cjs"
+  }
+}
